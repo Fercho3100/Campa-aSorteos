@@ -13,6 +13,7 @@
         }
         .bg-brand { background: var(--brand); }
         .text-brand { color: var(--brand); }
+        .bg-brand-2 { background: var(--brand-2); }
         .btn { background: var(--brand); color: #fff; border-radius: .75rem; padding: .85rem 1.25rem; font-weight: 600; width: 100%; }
         .field { width: 100%; border: 1px solid #d4d4d8; border-radius: .6rem; padding: .7rem .8rem; }
         .label { display:block; font-size: .875rem; font-weight: 600; margin-bottom: .25rem; }

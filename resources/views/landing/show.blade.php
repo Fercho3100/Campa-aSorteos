@@ -1,30 +1,29 @@
 @extends('landing.layout')
 
 @section('content')
-    {{-- HERO / contenido editable. TODO(fase 2): renderizar bloques de $campaign->content (Builder de Filament). --}}
-    <section class="space-y-3">
-        @if(!empty($campaign->branding['hero_image']))
-            <img src="{{ Storage::disk('public')->url($campaign->branding['hero_image']) }}" alt="" class="w-full rounded-2xl">
-        @endif
-        <h1 class="text-3xl font-bold text-brand">{{ $campaign->name }}</h1>
-        <p class="text-zinc-600">
-            Del {{ $campaign->starts_at->timezone($campaign->timezone)->isoFormat('D [de] MMMM') }}
-            al {{ $campaign->ends_at->timezone($campaign->timezone)->isoFormat('D [de] MMMM [de] YYYY') }}.
-        </p>
-    </section>
+    {{-- Bloques del Builder del panel (campaigns.content). Los bloques "hero" y "prizes"
+         reemplazan a las secciones por defecto; sin bloques, la landing se ve como siempre. --}}
+    @php($blocks = collect($campaign->content ?? [])->filter(fn ($b) => view()->exists('landing.blocks.'.($b['type'] ?? '_'))))
+    @php($types = $blocks->pluck('type'))
 
-    @if($campaign->prizes->isNotEmpty())
+    @unless($types->contains('hero'))
+        <section class="space-y-3">
+            @if(!empty($campaign->branding['hero_image']))
+                <img src="{{ Storage::disk('public')->url($campaign->branding['hero_image']) }}" alt="" class="w-full rounded-2xl">
+            @endif
+            <h1 class="text-3xl font-bold text-brand">{{ $campaign->name }}</h1>
+            @include('landing.partials.dates')
+        </section>
+    @endunless
+
+    @foreach($blocks as $block)
+        @include('landing.blocks.'.$block['type'], ['data' => $block['data'] ?? []])
+    @endforeach
+
+    @if(! $types->contains('prizes') && $campaign->prizes->isNotEmpty())
         <section>
             <h2 class="text-xl font-semibold mb-3">Premios</h2>
-            <ul class="grid grid-cols-2 gap-3">
-                @foreach($campaign->prizes as $prize)
-                    <li class="bg-white rounded-xl p-3 shadow-sm">
-                        @if($prize->image_path)<img src="{{ Storage::disk('public')->url($prize->image_path) }}" alt="" class="rounded-lg mb-2">@endif
-                        <p class="font-semibold">{{ $prize->name }}</p>
-                        <p class="text-sm text-zinc-500">{{ $prize->total_quantity }} disponibles</p>
-                    </li>
-                @endforeach
-            </ul>
+            @include('landing.partials.prize-grid')
         </section>
     @endif
 
