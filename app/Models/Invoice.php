@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\InvoiceStatus;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Invoice extends Model
+{
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => InvoiceStatus::class,
+            'purchase_date' => 'date',
+            'amount' => 'decimal:2',
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    public function campaign(): BelongsTo { return $this->belongsTo(Campaign::class); }
+    public function participant(): BelongsTo { return $this->belongsTo(Participant::class); }
+    public function reviewer(): BelongsTo { return $this->belongsTo(User::class, 'reviewed_by'); }
+    public function entry(): HasOne { return $this->hasOne(Entry::class); }
+
+    /** Solo alfanumérico en mayúsculas: "001-00001-01-0000012345" y "0010000101 0000012345" son la misma factura. */
+    public static function normalizeNumber(string $input): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $input) ?? '');
+    }
+}
