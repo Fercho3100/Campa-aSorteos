@@ -7,6 +7,7 @@ use App\Actions\Awards\ValidateAward;
 use App\Enums\AwardStatus;
 use App\Enums\InvoiceStatus;
 use App\Models\Award;
+use App\Support\VoucherPdf;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -40,6 +41,16 @@ class AwardsTable
                 SelectFilter::make('campaign_id')->label('Campaña')->relationship('campaign', 'name'),
             ])
             ->recordActions([
+                Action::make('pdf')
+                    ->label('PDF')
+                    ->icon('heroicon-o-document-arrow-down')
+                    ->color('gray')
+                    ->authorize('view')
+                    ->action(fn (Award $record) => response()->streamDownload(
+                        fn () => print (VoucherPdf::render($record)),
+                        VoucherPdf::filename($record),
+                        ['Content-Type' => 'application/pdf'],
+                    )),
                 Action::make('validate')
                     ->label('Validar')
                     ->icon('heroicon-o-identification')

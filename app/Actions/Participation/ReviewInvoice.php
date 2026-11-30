@@ -6,6 +6,7 @@ use App\Enums\AwardStatus;
 use App\Enums\EntryResult;
 use App\Enums\InvoiceStatus;
 use App\Enums\LossReason;
+use App\Events\InvoiceRejected;
 use App\Models\Invoice;
 use App\Models\Prize;
 use App\Models\PrizeQuota;
@@ -78,6 +79,9 @@ class ReviewInvoice
                 'reviewed_by' => $by->id,
                 'reviewed_at' => now(),
             ]);
+
+            // Aviso al participante (después del commit). No cambia la lógica de revisión.
+            InvoiceRejected::dispatch($invoice);
 
             return $invoice;
         });
