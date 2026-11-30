@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\InvoiceStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Invoice extends Model
@@ -22,6 +23,12 @@ class Invoice extends Model
     }
 
     public function campaign(): BelongsTo { return $this->belongsTo(Campaign::class); }
+
+    /** Marca dueña (vía campaña). Filament la usa para el tenancy: no hay brand_id directo. */
+    public function brand(): HasOneThrough
+    {
+        return $this->hasOneThrough(Brand::class, Campaign::class, 'id', 'id', 'campaign_id', 'brand_id');
+    }
     public function participant(): BelongsTo { return $this->belongsTo(Participant::class); }
     public function reviewer(): BelongsTo { return $this->belongsTo(User::class, 'reviewed_by'); }
     public function entry(): HasOne { return $this->hasOne(Entry::class); }
