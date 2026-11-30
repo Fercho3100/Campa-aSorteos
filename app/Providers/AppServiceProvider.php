@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Contracts\InvoiceOcr;
+use App\Services\Ocr\NullOcr;
+use App\Services\Ocr\TesseractOcr;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\TimePicker;
@@ -14,7 +17,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(InvoiceOcr::class, fn () => match (config('services.ocr.driver')) {
+            'tesseract' => new TesseractOcr(
+                config('services.ocr.tesseract_binary'),
+                config('services.ocr.tesseract_languages'),
+                config('services.ocr.pdftoppm_binary'),
+            ),
+            default => new NullOcr,
+        });
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Invoices\Tables;
 
 use App\Enums\EntryResult;
 use App\Enums\InvoiceStatus;
+use App\Enums\OcrSuggestion;
 use App\Filament\Resources\Invoices\Actions\ReviewInvoiceActions;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Entry;
@@ -35,6 +36,8 @@ class InvoicesTable
                 TextColumn::make('entry.result')->label('Resultado')->badge(),
                 TextColumn::make('entry.prize.name')->label('Premio')->placeholder('—'),
                 TextColumn::make('amount')->label('Monto')->money('CRC')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('ocr_suggestion')->label('Lectura')->badge()->placeholder('—')
+                    ->tooltip('Sugerencia automática; la decisión es humana'),
                 TextColumn::make('status')->label('Estado')->badge(),
             ])
             ->filters([
@@ -46,6 +49,7 @@ class InvoicesTable
                         true: fn (Builder $query) => $query->whereHas('entry', fn ($e) => $e->where('result', EntryResult::Won)),
                         false: fn (Builder $query) => $query->whereDoesntHave('entry', fn ($e) => $e->where('result', EntryResult::Won)),
                     ),
+                SelectFilter::make('ocr_suggestion')->label('Lectura automática')->options(OcrSuggestion::class),
                 SelectFilter::make('campaign_id')->label('Campaña')->relationship('campaign', 'name'),
             ])
             ->recordUrl(fn ($record) => InvoiceResource::getUrl('view', ['record' => $record]))

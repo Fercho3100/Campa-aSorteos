@@ -45,6 +45,9 @@ jobs:
       - name: Generate app key
         run: php artisan key:generate
 
+      - name: Tesseract (test de integración del OCR)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa
+
       - name: Build assets (las vistas usan @vite)
         run: npm ci && npm run build
 

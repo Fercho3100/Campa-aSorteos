@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\InvoicePhotoController;
 use App\Models\Invoice;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -54,6 +55,17 @@ class InvoiceInfolist
                             TextEntry::make('rejection_reason')->label('Motivo del rechazo')->visible(fn ($state) => filled($state)),
                             TextEntry::make('reviewer.name')->label('Revisó')->visible(fn ($state) => filled($state)),
                         ]),
+                        Section::make('Lectura automática')
+                            ->icon('heroicon-o-eye')
+                            ->visible(fn (Invoice $record) => $record->ocr_status !== null)
+                            ->headerActions([])
+                            ->schema([
+                                TextEntry::make('ocr_suggestion')->label('Sugerencia')->hiddenLabel()->badge()->placeholder('Sin sugerencia'),
+                                ViewEntry::make('ocr')->hiddenLabel()->view('filament.invoices.ocr'),
+                                TextEntry::make('ocr_text')->label('Texto leído')->fontFamily('mono')->size('xs')
+                                    ->extraAttributes(['style' => 'white-space:pre-wrap;max-height:16rem;overflow:auto'])
+                                    ->visible(fn ($state) => filled($state)),
+                            ]),
                         Section::make('Participación')->schema([
                             TextEntry::make('campaign.name')->label('Campaña'),
                             TextEntry::make('participant.full_name')->label('Participante'),

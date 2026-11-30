@@ -41,4 +41,12 @@ return [
         'secret_key' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // Lectura automática de facturas. 'none' = desactivado; 'tesseract' = local (los datos no salen del servidor).
+    'ocr' => [
+        'driver' => env('OCR_DRIVER', 'none'),
+        'tesseract_binary' => env('TESSERACT_BINARY', 'tesseract'),
+        'tesseract_languages' => env('TESSERACT_LANGUAGES', 'spa'),
+        'pdftoppm_binary' => env('PDFTOPPM_BINARY', 'pdftoppm'),
+    ],
+
 ];
