@@ -51,8 +51,8 @@ class WinningMomentsRelationManager extends RelationManager
             ->filters([
                 TernaryFilter::make('claimed')->label('Reclamado')
                     ->queries(
-                        true: fn (Builder $q) => $q->whereNotNull('claimed_at'),
-                        false: fn (Builder $q) => $q->whereNull('claimed_at'),
+                        true: fn (Builder $query) => $query->whereNotNull('claimed_at'),
+                        false: fn (Builder $query) => $query->whereNull('claimed_at'),
                     ),
             ])
             ->headerActions([

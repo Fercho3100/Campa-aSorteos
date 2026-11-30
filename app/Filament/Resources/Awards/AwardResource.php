@@ -2,29 +2,39 @@
 
 namespace App\Filament\Resources\Awards;
 
-use App\Filament\Resources\Awards\Pages\CreateAward;
-use App\Filament\Resources\Awards\Pages\EditAward;
+use App\Enums\AwardStatus;
 use App\Filament\Resources\Awards\Pages\ListAwards;
-use App\Filament\Resources\Awards\Schemas\AwardForm;
 use App\Filament\Resources\Awards\Tables\AwardsTable;
 use App\Models\Award;
 use BackedEnum;
 use Filament\Resources\Resource;
-use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
+/** Comprobantes de premio. Tenancy vía Award::brand() (no hay brand_id directo). */
 class AwardResource extends Resource
 {
     protected static ?string $model = Award::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
 
     protected static ?string $recordTitleAttribute = 'voucher_code';
 
-    public static function form(Schema $schema): Schema
+    protected static ?string $slug = 'premios-asignados';
+
+    protected static ?string $modelLabel = 'comprobante';
+
+    protected static ?string $pluralModelLabel = 'comprobantes';
+
+    protected static ?string $navigationLabel = 'Premios asignados';
+
+    protected static ?int $navigationSort = 3;
+
+    public static function getNavigationBadge(): ?string
     {
-        return AwardForm::configure($schema);
+        $n = static::getEloquentQuery()->whereIn('status', [AwardStatus::PendingValidation, AwardStatus::Validated])->count();
+
+        return $n > 0 ? (string) $n : null;
     }
 
     public static function table(Table $table): Table
@@ -32,19 +42,10 @@ class AwardResource extends Resource
         return AwardsTable::configure($table);
     }
 
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
-    }
-
     public static function getPages(): array
     {
         return [
             'index' => ListAwards::route('/'),
-            'create' => CreateAward::route('/create'),
-            'edit' => EditAward::route('/{record}/edit'),
         ];
     }
 }

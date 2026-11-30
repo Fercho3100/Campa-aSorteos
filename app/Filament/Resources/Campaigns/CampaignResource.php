@@ -24,6 +24,8 @@ class CampaignResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    protected static ?string $slug = 'campanas';
+
     protected static ?string $modelLabel = 'campaña';
 
     protected static ?string $pluralModelLabel = 'campañas';

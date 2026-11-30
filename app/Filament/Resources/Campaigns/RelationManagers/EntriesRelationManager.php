@@ -7,6 +7,7 @@ use App\Enums\EntryResult;
 use App\Enums\LossReason;
 use App\Filament\Exports\EntryExporter;
 use App\Models\Entry;
+use Illuminate\Database\Eloquent\Builder;
 use Filament\Actions\ExportAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
@@ -31,7 +32,7 @@ class EntriesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($q) => $q->with(['participant', 'code', 'invoice', 'prize']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['participant', 'code', 'invoice', 'prize']))
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('id')->label('#')->sortable(),
@@ -39,12 +40,12 @@ class EntriesRelationManager extends RelationManager
                 TextColumn::make('participant.full_name')->label('Participante')->searchable(),
                 TextColumn::make('activation_method')->label('Método')->badge()->color('gray'),
                 TextColumn::make('source')->label('Código / factura')
-                    ->state(fn (Entry $r) => $r->code?->code ?? $r->invoice?->invoice_number),
+                    ->state(fn (Entry $record) => $record->code?->code ?? $record->invoice?->invoice_number),
                 TextColumn::make('result')->label('Resultado')->badge(),
                 TextColumn::make('loss_reason')->label('Motivo')->placeholder('—')->toggleable(),
                 TextColumn::make('prize.name')->label('Premio')->placeholder('—'),
                 TextColumn::make('roll')->label('Roll / umbral')
-                    ->state(fn (Entry $r) => $r->roll ? number_format($r->roll).' / '.number_format($r->roll_threshold) : null)
+                    ->state(fn (Entry $record) => $record->roll ? number_format($record->roll).' / '.number_format($record->roll_threshold) : null)
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

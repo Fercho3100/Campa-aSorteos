@@ -50,7 +50,7 @@ class QuotasRelationManager extends RelationManager
             ->columns(2)
             ->components([
                 Select::make('prize_id')->label('Premio')
-                    ->relationship('prize', 'name', fn (Builder $q) => $q->where('campaign_id', $this->getOwnerRecord()->id))
+                    ->relationship('prize', 'name', fn (Builder $query) => $query->where('campaign_id', $this->getOwnerRecord()->id))
                     ->required()
                     ->disabledOn('edit'),
                 DatePicker::make('date')->label('Día (hora local de la campaña)')->required()->disabledOn('edit'),
@@ -72,14 +72,14 @@ class QuotasRelationManager extends RelationManager
                 TextColumn::make('date')->label('Día')->date('D d/m/Y')->sortable(),
                 TextColumn::make('prize.name')->label('Premio'),
                 TextColumn::make('window')->label('Franja')
-                    ->state(fn (PrizeQuota $r) => $r->window_start ? substr($r->window_start, 0, 5).'–'.substr($r->window_end, 0, 5) : 'Todo el día'),
+                    ->state(fn (PrizeQuota $record) => $record->window_start ? substr($record->window_start, 0, 5).'–'.substr($record->window_end, 0, 5) : 'Todo el día'),
                 TextColumn::make('max_awards')->label('Cupo')->numeric(),
                 TextColumn::make('awarded_count')->label('Asignados')->numeric(),
             ])
             ->filters([
-                SelectFilter::make('prize_id')->label('Premio')->relationship('prize', 'name', fn (Builder $q) => $q->where('campaign_id', $this->getOwnerRecord()->id)),
+                SelectFilter::make('prize_id')->label('Premio')->relationship('prize', 'name', fn (Builder $query) => $query->where('campaign_id', $this->getOwnerRecord()->id)),
                 Filter::make('upcoming')->label('Desde hoy')->default()
-                    ->query(fn (Builder $q) => $q->whereDate('date', '>=', $this->getOwnerRecord()->localNow()->toDateString())),
+                    ->query(fn (Builder $query) => $query->whereDate('date', '>=', $this->getOwnerRecord()->localNow()->toDateString())),
             ])
             ->headerActions([
                 $this->planWeekAction(),
