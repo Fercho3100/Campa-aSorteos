@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ActivationMethod;
 use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
+use App\Support\CampaignDomains;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -50,24 +51,94 @@ class Campaign extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Normalizar el dominio y limpiar el caché de dominio → campaña al cambiarlo.
+        static::saving(fn (Campaign $c) => $c->custom_domain = CampaignDomains::normalize($c->custom_domain));
+        static::saved(function (Campaign $c) {
+            CampaignDomains::forget($c->custom_domain);
+            CampaignDomains::forget($c->getOriginal('custom_domain'));
+        });
+        static::deleted(fn (Campaign $c) => CampaignDomains::forget($c->custom_domain));
+    }
+
+    /** URL pública de la landing: el dominio propio si lo tiene. */
+    public function publicUrl(): string
+    {
+        return $this->custom_domain
+            ? 'https://'.$this->custom_domain
+            : route('campaign.show', $this);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'slug';
     }
 
-    public function brand(): BelongsTo { return $this->belongsTo(Brand::class); }
-    public function terms(): HasMany { return $this->hasMany(CampaignTerm::class); }
-    public function prizes(): HasMany { return $this->hasMany(Prize::class)->orderBy('sort'); }
-    public function quotas(): HasMany { return $this->hasMany(PrizeQuota::class); }
-    public function winningMoments(): HasMany { return $this->hasMany(WinningMoment::class); }
-    public function codeBatches(): HasMany { return $this->hasMany(CodeBatch::class); }
-    public function codes(): HasMany { return $this->hasMany(Code::class); }
-    public function invoices(): HasMany { return $this->hasMany(Invoice::class); }
-    public function participants(): HasMany { return $this->hasMany(Participant::class); }
-    public function entries(): HasMany { return $this->hasMany(Entry::class); }
-    public function awards(): HasMany { return $this->hasMany(Award::class); }
-    public function draws(): HasMany { return $this->hasMany(Draw::class); }
-    public function attempts(): HasMany { return $this->hasMany(RedemptionAttempt::class); }
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function terms(): HasMany
+    {
+        return $this->hasMany(CampaignTerm::class);
+    }
+
+    public function prizes(): HasMany
+    {
+        return $this->hasMany(Prize::class)->orderBy('sort');
+    }
+
+    public function quotas(): HasMany
+    {
+        return $this->hasMany(PrizeQuota::class);
+    }
+
+    public function winningMoments(): HasMany
+    {
+        return $this->hasMany(WinningMoment::class);
+    }
+
+    public function codeBatches(): HasMany
+    {
+        return $this->hasMany(CodeBatch::class);
+    }
+
+    public function codes(): HasMany
+    {
+        return $this->hasMany(Code::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function participants(): HasMany
+    {
+        return $this->hasMany(Participant::class);
+    }
+
+    public function entries(): HasMany
+    {
+        return $this->hasMany(Entry::class);
+    }
+
+    public function awards(): HasMany
+    {
+        return $this->hasMany(Award::class);
+    }
+
+    public function draws(): HasMany
+    {
+        return $this->hasMany(Draw::class);
+    }
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(RedemptionAttempt::class);
+    }
 
     public function currentTerms(): HasOne
     {

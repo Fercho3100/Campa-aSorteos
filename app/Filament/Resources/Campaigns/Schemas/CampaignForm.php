@@ -6,6 +6,7 @@ use App\Enums\ActivationMethod;
 use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
 use App\Models\Campaign;
+use App\Support\CampaignDomains;
 use App\Support\CustomFieldKey;
 use App\Support\CustomFields;
 use BackedEnum;
@@ -93,6 +94,28 @@ class CampaignForm
                     // El slug es único en toda la plataforma (es la URL pública).
                     ->unique(Campaign::class, 'slug', ignoreRecord: true)
                     ->helperText('Cambiarla con la campaña activa rompe los enlaces ya publicados.'),
+                TextInput::make('custom_domain')
+                    ->label('Dominio propio (opcional)')
+                    ->placeholder('promo.tumarca.cr')
+                    ->prefix('https://')
+                    ->maxLength(253)
+                    ->dehydrateStateUsing(fn (?string $state) => CampaignDomains::normalize($state))
+                    // Se valida el valor normalizado (acepta "https://Promo.Marca.cr/" y lo guarda como "promo.marca.cr").
+                    ->rule(fn (?Campaign $record) => function (string $attribute, $value, Closure $fail) use ($record) {
+                        $domain = CampaignDomains::normalize($value);
+                        if ($domain === null) {
+                            return;
+                        }
+                        if (! preg_match(CampaignDomains::PATTERN, $domain)) {
+                            $fail('Escribí solo el dominio, por ejemplo promo.tumarca.cr.');
+                        } elseif ($domain === CampaignDomains::appHost()) {
+                            $fail('Ese es el dominio de la plataforma.');
+                        } elseif (Campaign::withoutGlobalScopes()->where('custom_domain', $domain)->whereKeyNot($record?->getKey())->exists()) {
+                            $fail('Ese dominio ya lo usa otra campaña.');
+                        }
+                    })
+                    ->helperText(fn () => 'Creá un registro CNAME de ese dominio hacia '.CampaignDomains::appHost().'. El certificado HTTPS se emite solo la primera vez que alguien entra.')
+                    ->columnSpanFull(),
                 Select::make('status')
                     ->label('Estado')
                     ->options(CampaignStatus::class)

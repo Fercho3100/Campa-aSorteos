@@ -20,7 +20,7 @@ class CampaignsTable
         return $table
             ->columns([
                 TextColumn::make('name')->label('Campaña')->searchable()->sortable()
-                    ->description(fn (Campaign $record) => '/c/'.$record->slug),
+                    ->description(fn (Campaign $record) => $record->custom_domain ?? '/c/'.$record->slug),
                 TextColumn::make('status')->label('Estado')->badge()->sortable(),
                 TextColumn::make('mode')->label('Modalidad')->badge()->color('gray'),
                 TextColumn::make('activation_method')->label('Activación')->badge()->color('gray'),
@@ -40,7 +40,7 @@ class CampaignsTable
                     ->label('Ver landing')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('gray')
-                    ->url(fn (Campaign $record) => route('campaign.show', $record), shouldOpenInNewTab: true),
+                    ->url(fn (Campaign $record) => $record->publicUrl(), shouldOpenInNewTab: true),
                 EditAction::make(),
             ]);
     }

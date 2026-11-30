@@ -17,3 +17,13 @@ Route::get('/admin/facturas/{invoice}/foto', App\Http\Controllers\Admin\InvoiceP
 Route::get('/c/{campaign}/vista-previa-juego/{outcome}', App\Http\Controllers\Admin\GamePreviewController::class)
     ->middleware('auth')
     ->name('campaign.game-preview');
+
+// Certificados HTTPS a demanda para dominios propios (Caddy on_demand_tls "ask"):
+// responde 200 solo si el dominio pertenece a una campaña. Ver CLAUDE.md › Dominio propio.
+Route::get('/tls/allowed', function (Illuminate\Http\Request $request) {
+    $domain = App\Support\CampaignDomains::normalize($request->query('domain'));
+
+    return $domain && App\Models\Campaign::where('custom_domain', $domain)->exists()
+        ? response('ok')
+        : response('unknown', 404);
+})->middleware('throttle:60,1')->name('tls.allowed');

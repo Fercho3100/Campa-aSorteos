@@ -30,7 +30,7 @@ class InvoiceRejectedMail extends Mailable
             'invoice' => $this->invoice,
             'campaign' => $this->invoice->campaign,
             'award' => $this->invoice->entry?->award,
-            'url' => route('campaign.show', $this->invoice->campaign),
+            'url' => $this->invoice->campaign->publicUrl(),
         ]);
     }
 }

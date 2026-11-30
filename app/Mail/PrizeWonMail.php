@@ -35,7 +35,7 @@ class PrizeWonMail extends Mailable
             'award' => $this->award,
             'campaign' => $this->award->campaign,
             'pendingInvoice' => $invoice && $invoice->status !== InvoiceStatus::Approved,
-            'url' => route('campaign.show', $this->award->campaign),
+            'url' => $this->award->campaign->publicUrl(),
         ]);
     }
 

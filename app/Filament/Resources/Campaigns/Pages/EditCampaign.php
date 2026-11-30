@@ -54,7 +54,7 @@ class EditCampaign extends EditRecord
                 ->label('Ver landing')
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
-                ->url(fn () => route('campaign.show', $this->record), shouldOpenInNewTab: true),
+                ->url(fn () => $this->record->publicUrl(), shouldOpenInNewTab: true),
             DeleteAction::make()->label('Archivar'),
             RestoreAction::make(),
         ];
