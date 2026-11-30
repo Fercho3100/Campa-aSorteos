@@ -24,7 +24,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Fieldset;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -133,7 +132,8 @@ class CampaignForm
                     ->live()
                     // Cambiar de modalidad con participaciones registradas invalida la auditoría.
                     ->disabled(fn (?Campaign $record) => $record?->entries()->exists())
-                    ->dehydrated(),
+                    // Deshabilitado = no se guarda: ni manipulando el request se cambia con participaciones.
+                    ->dehydrated(fn (?Campaign $record) => ! $record?->entries()->exists()),
                 Select::make('activation_method')
                     ->label('Método de activación')
                     ->options(ActivationMethod::class)
@@ -141,7 +141,8 @@ class CampaignForm
                     ->required()
                     ->live()
                     ->disabled(fn (?Campaign $record) => $record?->entries()->exists())
-                    ->dehydrated(),
+                    // Deshabilitado = no se guarda: ni manipulando el request se cambia con participaciones.
+                    ->dehydrated(fn (?Campaign $record) => ! $record?->entries()->exists()),
                 Select::make('game_type')
                     ->label('Presentación del resultado')
                     ->options(['tombola' => 'Tómbola', 'ruleta' => 'Ruleta', 'raspadita' => 'Raspadita'])
@@ -252,7 +253,7 @@ class CampaignForm
                         Textarea::make('answer')->label('Respuesta')->rows(2)->required(),
                     ])
                     ->itemLabel(fn (array $state) => $state['question'] ?? null)
-                    ->addActionLabel('Agregar pregunta')
+                    ->addActionLabel('Agregar pregunta frecuente')
                     ->collapsible()
                     ->defaultItems(0),
                 Textarea::make('claim_instructions')

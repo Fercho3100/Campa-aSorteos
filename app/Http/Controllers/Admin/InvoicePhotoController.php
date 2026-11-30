@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -31,6 +32,6 @@ class InvoicePhotoController extends Controller
     /** URL firmada válida por 30 minutos. */
     public static function url(Invoice $invoice): string
     {
-        return \Illuminate\Support\Facades\URL::temporarySignedRoute('admin.invoices.photo', now()->addMinutes(30), $invoice);
+        return URL::temporarySignedRoute('admin.invoices.photo', now()->addMinutes(30), $invoice);
     }
 }

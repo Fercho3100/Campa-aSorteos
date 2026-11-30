@@ -61,7 +61,7 @@ class CodeBatchesRelationManager extends RelationManager
                     }),
                 TextColumn::make('redeemed')->label('Activados')
                     ->state(fn (CodeBatch $record) => $record->codes()->whereNotNull('redeemed_at')->count())->numeric(),
-                TextColumn::make('generated_at')->label('Generado')->dateTime('d/m/Y H:i'),
+                TextColumn::make('generated_at')->label('Generado')->dateTime('d/m/Y H:i', fn () => $this->getOwnerRecord()->timezone),
             ])
             ->headerActions([
                 CreateAction::make()

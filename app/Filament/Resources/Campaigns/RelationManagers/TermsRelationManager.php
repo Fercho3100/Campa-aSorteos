@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Campaigns\RelationManagers;
 use App\Actions\Campaigns\PublishCampaignTerms;
 use App\Models\Campaign;
 use App\Models\CampaignTerm;
+use App\Models\Participant;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\RichEditor;
@@ -33,7 +34,7 @@ class TermsRelationManager extends RelationManager
     {
         return $schema->components([
             TextEntry::make('version')->label('Versión'),
-            TextEntry::make('published_at')->label('Publicada')->dateTime('d/m/Y H:i'),
+            TextEntry::make('published_at')->label('Publicada')->dateTime('d/m/Y H:i', fn () => $this->getOwnerRecord()->timezone),
             TextEntry::make('body')->label('Texto')->html()->columnSpanFull(),
         ]);
     }
@@ -45,11 +46,11 @@ class TermsRelationManager extends RelationManager
             ->defaultSort('version', 'desc')
             ->columns([
                 TextColumn::make('version')->label('Versión')->prefix('v'),
-                TextColumn::make('published_at')->label('Publicada')->dateTime('d/m/Y H:i'),
+                TextColumn::make('published_at')->label('Publicada')->dateTime('d/m/Y H:i', fn () => $this->getOwnerRecord()->timezone),
                 TextColumn::make('body')->label('Texto')->html()->limit(120)->wrap(),
                 TextColumn::make('participants_count')
                     ->label('Aceptada por')
-                    ->state(fn (CampaignTerm $record) => \App\Models\Participant::where('accepted_terms_id', $record->id)->count())
+                    ->state(fn (CampaignTerm $record) => Participant::where('accepted_terms_id', $record->id)->count())
                     ->suffix(' personas'),
             ])
             ->headerActions([

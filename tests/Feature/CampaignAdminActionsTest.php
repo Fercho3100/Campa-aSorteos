@@ -8,7 +8,6 @@ use App\Actions\Campaigns\PublishCampaignTerms;
 use App\Enums\ActivationMethod;
 use App\Jobs\GenerateCodeBatch;
 use App\Models\Code;
-use App\Models\CodeBatch;
 use App\Models\WinningMoment;
 use App\Support\CustomFieldKey;
 use Illuminate\Foundation\Testing\RefreshDatabase;

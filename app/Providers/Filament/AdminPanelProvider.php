@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Models\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Promos')
-            ->tenant(\App\Models\Brand::class, slugAttribute: 'slug')
+            ->tenant(Brand::class, slugAttribute: 'slug')
             ->colors([
                 'primary' => Color::Orange,
             ])

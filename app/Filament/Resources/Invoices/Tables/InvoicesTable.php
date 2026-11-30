@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Invoices\Tables;
 use App\Enums\EntryResult;
 use App\Enums\InvoiceStatus;
 use App\Filament\Resources\Invoices\Actions\ReviewInvoiceActions;
+use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Entry;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -47,7 +48,7 @@ class InvoicesTable
                     ),
                 SelectFilter::make('campaign_id')->label('Campaña')->relationship('campaign', 'name'),
             ])
-            ->recordUrl(fn ($record) => \App\Filament\Resources\Invoices\InvoiceResource::getUrl('view', ['record' => $record]))
+            ->recordUrl(fn ($record) => InvoiceResource::getUrl('view', ['record' => $record]))
             ->recordActions([
                 ViewAction::make()->label('Revisar'),
                 ReviewInvoiceActions::approve(),

@@ -28,12 +28,12 @@ class AwardsTable
                 TextColumn::make('participant.full_name')->label('Ganador')->searchable()
                     ->description(fn (Award $record) => $record->participant?->id_number),
                 TextColumn::make('prize.name')->label('Premio'),
-                TextColumn::make('campaign.name')->label('Campaña')->toggleable(),
+                TextColumn::make('campaign.name')->label('Campaña')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('entry.invoice.status')->label('Factura')->badge()->placeholder('—'),
                 TextColumn::make('status')->label('Estado')->badge(),
-                TextColumn::make('claim_deadline')->label('Reclamar antes de')->date('d/m/Y')->sortable(),
-                TextColumn::make('created_at')->label('Ganado')->dateTime('d/m/Y H:i', 'America/Costa_Rica')->sortable(),
-                TextColumn::make('delivered_at')->label('Entregado')->dateTime('d/m/Y H:i', 'America/Costa_Rica')->placeholder('—')->toggleable(),
+                TextColumn::make('claim_deadline')->label('Reclamar antes de')->date('d/m/Y')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('created_at')->label('Ganado')->dateTime('d/m/Y H:i', 'America/Costa_Rica')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('delivered_at')->label('Entregado')->dateTime('d/m/Y H:i', 'America/Costa_Rica')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 SelectFilter::make('status')->label('Estado')->options(AwardStatus::class),

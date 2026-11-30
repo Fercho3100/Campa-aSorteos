@@ -62,6 +62,10 @@ app/
     ExecuteDraw.php        ← sorteo auditable (HMAC con semilla)
     PlanWeeklyQuotas.php   ← tope semanal → cupos diarios
     RegisterParticipant.php
+    Campaigns/             ← PublishCampaignTerms, GenerateWinningMoments, CreateCodeBatch (panel)
+    Awards/                ← ValidateAward, DeliverAward (panel)
+  Filament/                ← panel: Resources (Campaigns, Invoices, Awards), Exports, Widgets
+  Policies/                ← segunda barrera de tenancy (User::canAccessBrand)
   Services/PrizeAllocator.php   ← decide ganar/perder según modalidad (con locks)
   Support/CustomFields.php      ← preguntas personalizadas
   Support/CodeFormat.php        ← alfabeto sin caracteres ambiguos, normalización
@@ -105,32 +109,46 @@ Para agregar un método nuevo: case en `ActivationMethod`, columna fuente en `en
 ## Estado actual
 
 Hecho: esquema completo, modelos, motor (3 modalidades × 2 métodos), sorteo, planificador de cupos, generación de códigos, preguntas personalizadas, landing funcional sin juego, seeder demo, tests de dominio.
+Stack verificado: Laravel 13 + Filament v5.12. El kit original está en `docs/kit/`.
 
-Base verificada (Etapa 0): Laravel 13 + Filament v5.12, migraciones + seeder demo OK, `php artisan test` en verde,
-landing probada en el navegador (registro, código, factura) y login al panel. El kit original está en `docs/kit/`.
+**Fase 1 (panel) terminada.** Recorrida en el navegador: crear campaña, bases, premio, planificar semana, lote + CSV,
+participar desde la landing, revisar facturas, validar/entregar, sorteo, momentos, exportar.
+
+Panel (`app/Filament`):
+- `CampaignResource` (slug `campanas`): formulario en pestañas (General, Reglas, Landing, Preguntas) combinadas con los
+  relation managers: Bases, Premios, Cupos (solo `instant_win`), Momentos ganadores (solo `winning_moments`), Lotes de códigos
+  (solo `printed_code`), Sorteos (solo `scheduled_draw`), Participantes y Participaciones (solo lectura + Exporter nativo).
+  Acción de página **Ejecutar sorteo**. Fechas en la zona horaria de la campaña; probabilidad en % (se guarda decimal).
+- `InvoiceResource` (`facturas`): cola de revisión; foto por `admin.invoices.photo` (URL firmada + auth + policy).
+- `AwardResource` (`premios-asignados`): Validar → Entregar.
+- Widget `TodayOverview` ← `App\Support\BrandDashboardStats`.
+
+Actions nuevas: `Campaigns\PublishCampaignTerms`, `Campaigns\GenerateWinningMoments`, `Campaigns\CreateCodeBatch`,
+`Awards\ValidateAward`, `Awards\DeliverAward` (no entrega si la factura no está aprobada). `ReviewInvoice` solo revisa
+facturas pendientes; `ExecuteDraw` verifica stock con la fila bloqueada.
+
+Tenancy y permisos:
+- `Invoice::brand()` / `Award::brand()` son `hasOneThrough` vía campaña: Filament filtra con `whereHas('brand')` sin código extra.
+  El scope de tenancy también aplica a consultas de esos modelos durante requests del panel (por diseño).
+- Policies (`app/Policies`) como segunda barrera: `User::canAccessBrand()`. Nunca se borran en duro campañas, facturas ni
+  comprobantes; una campaña solo se archiva si no tiene participaciones.
+- Super admin: entra a todas las marcas con el selector (no hay vista global).
+- Tests: `tests/Feature/Admin/BrandIsolationTest.php`.
+
+Gotchas de Filament v5 aprendidos:
+- Los closures reciben dependencias **por nombre**: `fn (Builder $query)`, `$record`, `$data`, `$get`… Con otro nombre
+  (`$q`, `$r`) Filament no lo reconoce y el contenedor inyecta una instancia vacía.
+- Exportaciones: necesitan `php artisan queue:work` y las notificaciones de base de datos del panel.
 
 ## Roadmap
 
-### Fase 1 — Panel Filament (siguiente)
-Usar los generadores (`php artisan make:filament-resource`, `make:filament-relation-manager`) y luego ajustar.
-
-- `CampaignResource` (top-level, tenant-scoped por `brand_id`). Formulario en pestañas:
-  - **General:** nombre, slug, estado, fechas, zona horaria, modalidad, método de activación, `game_type`.
-  - **Reglas:** probabilidad (mostrar como %), límites por persona, `draw_at` (visible solo en `scheduled_draw`), días para reclamar, política de premios no entregados, `invoice_rules` (visible solo en `invoice`).
-  - **Landing:** `branding` (logo, hero, colores con ColorPicker), `faq` (Repeater), `claim_instructions`, `content` (Builder con bloques: hero, cómo participar, premios, CTA).
-  - **Preguntas:** `custom_fields` con Repeater (key autogenerada desde label, select de tipo, opciones visibles solo para select/radio/checkboxes, toggle requerido, select de scope).
-  - **Bases:** relation manager de `CampaignTerm` con RichEditor; acción "Publicar nueva versión".
-- Relation managers en Campaign: Premios, Cupos (con acción **"Planificar semana"** → `PlanWeeklyQuotas` con un formulario por día de la semana), Momentos ganadores (acción "Generar N momentos aleatorios entre fechas"), Lotes de códigos (crear → despacha `GenerateCodeBatch`; acción descargar CSV), Participantes (solo lectura + exportar), Participaciones (solo lectura, filtros por resultado/fecha/método).
-- `InvoiceResource` (cola de revisión): filtro por defecto `pending` + ganadoras primero; vista con la foto grande (ruta firmada para el archivo privado); acciones Aprobar / Rechazar (con motivo) → `ReviewInvoice`.
-- `AwardResource`: comprobantes, cambiar estado (validar → entregar), bloquear "entregar" si la factura no está aprobada.
-- Acción en campaña `scheduled_draw`: **Ejecutar sorteo** → `ExecuteDraw`, mostrar semilla y resultados.
-- Tenancy: recursos cuyo modelo no tiene `brand_id` directo (Invoice, Award) deben scopear por `campaign.brand_id`. Revisar la doc de tenancy de Filament v5 y elegir entre `$tenantOwnershipRelationshipName` o un scope en `getEloquentQuery()`.
-- Policies: super admin ve todo; usuario de marca solo sus campañas.
+### Fase 1 — Panel Filament ✔
+Ver «Estado actual».
 
 ### Fase 2 — Comunicación y reportes
 - Evento `PrizeWon` → correo al ganador con comprobante (PDF). Correo de factura rechazada.
-- Dashboard (widgets): activaciones por día, ganadores vs cupo, premios pendientes de entrega, facturas pendientes, intentos fallidos por IP.
-- Exportes a Excel (participantes con `marketing_opt_in`, ganadores, bitácora).
+- Dashboard (widgets; ya hay `TodayOverview` con lo de hoy): activaciones por día, ganadores vs cupo, premios pendientes de entrega, facturas pendientes, intentos fallidos por IP.
+- Exportes: ya existen `ParticipantExporter` y `EntryExporter` (CSV/XLSX). Faltan ganadores y bitácora de intentos.
 - Renderizar bloques del Builder (`campaigns.content`) en el landing.
 
 ### Fase 3 — Juego

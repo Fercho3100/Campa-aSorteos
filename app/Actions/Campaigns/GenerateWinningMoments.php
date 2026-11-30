@@ -6,6 +6,7 @@ use App\Models\Campaign;
 use App\Models\Prize;
 use App\Models\WinningMoment;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -40,7 +41,7 @@ class GenerateWinningMoments
             $rows[] = [
                 'campaign_id' => $campaign->id,
                 'prize_id' => $prize->id,
-                'moment_at' => \Illuminate\Support\Carbon::createFromTimestampUTC(random_int($start, $end))->toDateTimeString(),
+                'moment_at' => Carbon::createFromTimestampUTC(random_int($start, $end))->toDateTimeString(),
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

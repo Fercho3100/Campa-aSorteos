@@ -19,10 +19,13 @@ use App\Models\Invoice;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Support\BuildsCampaigns;
 use Tests\TestCase;
 use Throwable;
@@ -193,9 +196,9 @@ class BrandIsolationTest extends TestCase
             return;
         } catch (Throwable $e) {
             $this->assertTrue(
-                $e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException
-                    || $e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
-                    || $e instanceof \Illuminate\Auth\Access\AuthorizationException,
+                $e instanceof ModelNotFoundException
+                    || $e instanceof NotFoundHttpException
+                    || $e instanceof AuthorizationException,
                 'Excepción inesperada: '.$e::class.' '.$e->getMessage(),
             );
 

@@ -37,7 +37,7 @@ class DrawsRelationManager extends RelationManager
     public function infolist(Schema $schema): Schema
     {
         return $schema->columns(3)->components([
-            TextEntry::make('executed_at')->label('Ejecutado')->dateTime('d/m/Y H:i:s'),
+            TextEntry::make('executed_at')->label('Ejecutado')->dateTime('d/m/Y H:i:s', fn () => $this->getOwnerRecord()->timezone),
             TextEntry::make('prize.name')->label('Premio'),
             TextEntry::make('eligible_count')->label('Participaciones elegibles'),
             TextEntry::make('seed')->label('Semilla')->copyable()->fontFamily('mono')->columnSpanFull(),
@@ -55,7 +55,7 @@ class DrawsRelationManager extends RelationManager
         return $table
             ->defaultSort('executed_at', 'desc')
             ->columns([
-                TextColumn::make('executed_at')->label('Ejecutado')->dateTime('d/m/Y H:i'),
+                TextColumn::make('executed_at')->label('Ejecutado')->dateTime('d/m/Y H:i', fn () => $this->getOwnerRecord()->timezone),
                 TextColumn::make('prize.name')->label('Premio'),
                 TextColumn::make('winners_count')->label('Ganadores'),
                 TextColumn::make('alternates_count')->label('Suplentes'),

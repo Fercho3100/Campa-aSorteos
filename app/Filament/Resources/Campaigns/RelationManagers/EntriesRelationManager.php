@@ -7,12 +7,12 @@ use App\Enums\EntryResult;
 use App\Enums\LossReason;
 use App\Filament\Exports\EntryExporter;
 use App\Models\Entry;
-use Illuminate\Database\Eloquent\Builder;
 use Filament\Actions\ExportAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class EntriesRelationManager extends RelationManager
 {
