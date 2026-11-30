@@ -66,6 +66,8 @@ final class Theme
                 ? "color-mix(in srgb, {$t['background_color']} 88%, #ffffff)"
                 : "color-mix(in srgb, {$t['background_color']} 40%, #ffffff)",
             'color-scheme' => $this->isDark() ? 'dark' : 'light',
+            // Rojo de errores y asteriscos con contraste AA sobre el fondo.
+            '--lp-danger' => $this->isDark() ? '#fca5a5' : '#b91c1c',
             // Compatibilidad con games.css (juegos de la vista de resultado).
             '--brand' => $t['primary_color'],
             '--brand-2' => $t['secondary_color'],

@@ -14,7 +14,7 @@ return [
         'radius' => 'redondeado',
     ],
     'blocks' => [
-        ['type' => 'hero', 'data' => ['title' => '{campaign}', 'subtitle' => 'Comprá, ingresá tu código y participá por premios.']],
+        ['type' => 'hero', 'data' => ['title' => '{campaign}', 'subtitle' => 'Comprá, {accion} y descubrí al instante si ganaste.']],
         ['type' => 'participate', 'data' => []],
         ['type' => 'prizes', 'data' => ['title' => 'Premios']],
     ],

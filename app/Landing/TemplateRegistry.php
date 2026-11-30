@@ -2,6 +2,7 @@
 
 namespace App\Landing;
 
+use App\Enums\ActivationMethod;
 use App\Models\Campaign;
 use Illuminate\Support\Str;
 
@@ -43,10 +44,25 @@ final class TemplateRegistry
         return self::get($campaign->template);
     }
 
-    /** Contenido de ejemplo de la plantilla con los nombres reales de la campaña. */
-    public static function sampleContent(string $key, string $campaignName, string $brandName): array
+    /**
+     * Contenido de ejemplo de la plantilla con los nombres reales de la campaña.
+     *
+     * Marcadores: {campaign}, {brand} y, según el método de activación, {accion}
+     * ("ingresá el código del empaque" / "subí la foto de tu factura"), {Accion} (con
+     * mayúscula), {fuente} ("código" / "factura") y {fuentes} ("códigos" / "facturas").
+     */
+    public static function sampleContent(string $key, string $campaignName, string $brandName, ActivationMethod|string|null $method = null): array
     {
-        $replace = fn ($value) => is_string($value) ? strtr($value, ['{campaign}' => $campaignName, '{brand}' => $brandName]) : $value;
+        $isInvoice = ($method instanceof ActivationMethod ? $method : ActivationMethod::tryFrom((string) $method)) === ActivationMethod::Invoice;
+        $vars = [
+            '{campaign}' => $campaignName,
+            '{brand}' => $brandName,
+            '{accion}' => $isInvoice ? 'subí la foto de tu factura' : 'ingresá el código del empaque',
+            '{Accion}' => $isInvoice ? 'Subí la foto de tu factura' : 'Ingresá el código del empaque',
+            '{fuente}' => $isInvoice ? 'factura' : 'código',
+            '{fuentes}' => $isInvoice ? 'facturas' : 'códigos',
+        ];
+        $replace = fn ($value) => is_string($value) ? strtr($value, $vars) : $value;
 
         return collect(self::get($key)->blocks)->map(function (array $block) use ($replace) {
             array_walk_recursive($block, function (&$v) use ($replace) {

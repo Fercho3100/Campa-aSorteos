@@ -4,9 +4,9 @@
     @include('landing.partials.head')
 </head>
 <body class="lp lp-libre">
-    <a href="#participar" class="lp-skip">Ir al formulario</a>
+    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
     <header class="lp-header">
-        <div class="lp-container lp-header-inner">
+        <div class="lp-container lp-header-inner lp-narrow">
             @if(!empty($campaign->branding['logo']))
                 <img src="{{ Storage::disk('public')->url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
             @else
@@ -17,7 +17,7 @@
     <main class="lp-container lp-main">
         @yield('content')
     </main>
-    <footer class="lp-footer lp-container">
+    <footer class="lp-footer lp-container lp-narrow">
         <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">Bases y condiciones</a>
         <span>·</span>
         <span>{{ $campaign->brand?->name }}</span>

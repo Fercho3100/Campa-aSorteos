@@ -19,6 +19,7 @@ class CreateCampaign extends CreateRecord
                 $data['template'] ?? TemplateRegistry::DEFAULT,
                 $data['name'],
                 Filament::getTenant()?->name ?? '',
+                $data['activation_method'] ?? null,
             );
         }
 

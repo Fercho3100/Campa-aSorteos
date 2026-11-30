@@ -284,7 +284,7 @@ class CampaignForm
                                 ->action(function (Get $get, Set $set, ?Campaign $record) {
                                     $key = $get('template') ?: TemplateRegistry::DEFAULT;
                                     $brand = $record?->brand?->name ?? Filament::getTenant()?->name ?? '';
-                                    $set('content', TemplateRegistry::sampleContent($key, $get('name') ?: 'Tu promoción', $brand));
+                                    $set('content', TemplateRegistry::sampleContent($key, $get('name') ?: 'Tu promoción', $brand, $get('activation_method')));
                                     foreach (Theme::OVERRIDABLE as $field) {
                                         $set("branding.{$field}", null);
                                     }

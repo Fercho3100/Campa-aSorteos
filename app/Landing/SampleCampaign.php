@@ -61,7 +61,7 @@ final class SampleCampaign
             ],
             'claim_instructions' => 'Presentá tu comprobante y tu cédula en cualquier punto de venta en los próximos 30 días.',
         ]);
-        $campaign->content = TemplateRegistry::sampleContent($template->key, $campaign->name, $brand->name);
+        $campaign->content = TemplateRegistry::sampleContent($template->key, $campaign->name, $brand->name, $method);
 
         $campaign->setRelation('brand', $brand);
         $campaign->setRelation('prizes', collect([

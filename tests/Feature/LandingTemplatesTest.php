@@ -91,6 +91,49 @@ class LandingTemplatesTest extends TestCase
             ->assertDontSee('&#039;Playfair', false);
     }
 
+    /** Revisión UX: los errores vuelven a #participar, todos juntos y accesibles. */
+    public function test_validation_errors_return_to_the_form_with_every_message(): void
+    {
+        $c = $this->campaign();
+        $show = route('campaign.show', $c);
+
+        // (assertSessionHasErrors reemplaza los errores de la sesión: se verifica la página primero)
+        $post = $this->from($show)->post(route('campaign.register', $c), []);
+        $html = $this->get($show)->assertOk()->getContent();
+        $post->assertRedirect($show.'#participar');
+        $this->assertStringContainsString('role="alert"', $html);
+        $this->assertStringContainsString('El nombre completo es obligatorio.', $html);
+        $this->assertStringContainsString('El correo es obligatorio.', $html);
+        $this->assertStringContainsString('aria-describedby="full_name-error"', $html);
+        $this->assertStringContainsString('id="full_name-error"', $html);
+    }
+
+    public function test_invalid_code_returns_to_the_form_next_to_the_field(): void
+    {
+        $c = $this->campaign();
+        $p = $this->participant($c);
+        $show = route('campaign.show', $c);
+
+        $post = $this->withSession(["campaign.{$c->id}.participant" => $p->id])->from($show)
+            ->post(route('campaign.participate', $c), ['code' => 'NOEXISTE']);
+
+        $this->get($show)
+            ->assertSee('id="code-error"', false)
+            ->assertSee('El código no es válido');
+        $post->assertRedirect($show.'#participar');
+    }
+
+    public function test_sample_texts_follow_the_activation_method(): void
+    {
+        foreach (array_keys(TemplateRegistry::all()) as $key) {
+            $code = json_encode(TemplateRegistry::sampleContent($key, 'P', 'M', 'printed_code'), JSON_UNESCAPED_UNICODE);
+            $invoice = json_encode(TemplateRegistry::sampleContent($key, 'P', 'M', 'invoice'), JSON_UNESCAPED_UNICODE);
+
+            $this->assertDoesNotMatchRegularExpression('/\{(accion|Accion|fuente|fuentes|campaign|brand)\}/', $code.$invoice, $key);
+            $this->assertStringNotContainsStringIgnoringCase('código', $invoice, "$key: el ejemplo de factura habla de código");
+        }
+    }
+
     public function test_unknown_template_falls_back_to_libre(): void
     {
         $c = $this->campaign(['template' => 'inexistente']);

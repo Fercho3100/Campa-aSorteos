@@ -26,10 +26,10 @@
             <label class="lp-label" for="{{ $id }}">{{ $f['label'] }} @if(!empty($f['required']))<span class="lp-req">*</span>@endif</label>
             @switch($f['type'])
                 @case('textarea')
-                    <textarea id="{{ $id }}" name="{{ $name }}" class="lp-field" rows="3">{{ $old }}</textarea>
+                    <textarea id="{{ $id }}" name="{{ $name }}" class="lp-field" rows="3" @error("answers.{$f['key']}") aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror>{{ $old }}</textarea>
                     @break
                 @case('select')
-                    <select id="{{ $id }}" name="{{ $name }}" class="lp-field">
+                    <select id="{{ $id }}" name="{{ $name }}" class="lp-field" @error("answers.{$f['key']}") aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror>
                         <option value="">Seleccioná…</option>
                         @foreach($f['options'] ?? [] as $opt)
                             <option value="{{ $opt }}" @selected($old === $opt)>{{ $opt }}</option>
@@ -37,11 +37,11 @@
                     </select>
                     @break
                 @default
-                    <input id="{{ $id }}" type="{{ in_array($f['type'], ['number','email','date']) ? $f['type'] : 'text' }}" name="{{ $name }}" value="{{ $old }}" class="lp-field">
+                    <input id="{{ $id }}" type="{{ in_array($f['type'], ['number','email','date']) ? $f['type'] : 'text' }}" name="{{ $name }}" value="{{ $old }}" class="lp-field" @error("answers.{$f['key']}") aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror>
             @endswitch
         @endif
 
         @if(!empty($f['help']))<p class="lp-hint">{{ $f['help'] }}</p>@endif
-        @error("answers.{$f['key']}")<p class="lp-error">{{ $message }}</p>@enderror
+        @error("answers.{$f['key']}")<p class="lp-field-error" id="{{ $id }}-error">{{ $message }}</p>@enderror
     </div>
 @endforeach

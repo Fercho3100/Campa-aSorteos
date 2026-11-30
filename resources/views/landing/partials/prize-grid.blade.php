@@ -1,8 +1,9 @@
+{{-- El más escaso primero (suele ser el premio mayor) y destacado. --}}
 <ul class="lp-prizes">
-    @foreach($campaign->prizes as $prize)
-        <li class="lp-prize">
+    @foreach($campaign->prizes->sortBy('total_quantity')->values() as $prize)
+        <li @class(['lp-prize', 'lp-prize-featured' => $loop->first && $loop->count > 1])>
             @if($prize->image_path)
-                <img src="{{ Storage::disk('public')->url($prize->image_path) }}" alt="{{ $prize->name }}" class="lp-prize-img" loading="lazy">
+                <img src="{{ Storage::disk('public')->url($prize->image_path) }}" alt="" class="lp-prize-img" loading="lazy">
             @else
                 <span class="lp-prize-icon" aria-hidden="true">🎁</span>
             @endif

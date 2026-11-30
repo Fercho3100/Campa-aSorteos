@@ -66,8 +66,11 @@ export function ruleta(config) {
         sectors: SECTORS,
         size: SIZE,
 
-        /** Sectores pares = premio, impares = seguí intentando. */
-        isWinSector(i) { return i % 2 === 0 },
+        /**
+         * Sectores 0 y 4 = premio; el resto, "otra vez". Con 4 de 8 la ruleta sugería un 50 %
+         * de probabilidad de ganar (revisión UX). Debe coincidir con games/ruleta.blade.php.
+         */
+        isWinSector(i) { return i % 4 === 0 },
 
         /** Ángulo final para que el sector `i` quede arriba, bajo el puntero. Público para los tests. */
         angleFor(i, turns = 6, jitter = 0) {
@@ -84,7 +87,7 @@ export function ruleta(config) {
             if (this.state !== 'ready') return
             let candidates = [...Array(SECTORS).keys()].filter(i => this.isWinSector(i) === this.won)
             let target = candidates[Math.floor(Math.random() * candidates.length)]
-            let jitter = (Math.random() - 0.5) * SIZE * 0.6
+            let jitter = (Math.random() - 0.5) * SIZE * 0.3 // lejos del borde: el resultado nunca se ve ambiguo
             this.state = 'playing'
             this.rotation = this.angleFor(target, 6, jitter)
         },
