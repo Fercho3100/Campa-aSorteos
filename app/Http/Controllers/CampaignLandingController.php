@@ -14,6 +14,7 @@ use App\Models\Entry;
 use App\Models\Participant;
 use App\Models\RedemptionAttempt;
 use App\Support\CustomFields;
+use App\Support\Turnstile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -58,7 +59,8 @@ class CampaignLandingController extends Controller
             'accept_terms' => ['accepted'],
             'marketing_opt_in' => ['nullable', 'boolean'],
             'answers' => ['nullable', 'array'],
-        ]);
+            ...Turnstile::rules($request->ip()),
+        ], Turnstile::messages());
 
         $participant = $register->handle($campaign, $data, $request->ip(), $request->userAgent());
         $request->session()->put($this->sessionKey($campaign), $participant->id);
@@ -74,6 +76,9 @@ class CampaignLandingController extends Controller
         if ($this->tooManyAttempts($request, $campaign, $participant)) {
             return back()->withErrors(['activation' => RedemptionException::messageFor(AttemptOutcome::RateLimited)]);
         }
+
+        // Captcha antes de tocar códigos o facturas (desactivado si no hay claves).
+        $request->validate(Turnstile::rules($request->ip()), Turnstile::messages());
 
         try {
             if ($campaign->activation_method === ActivationMethod::PrintedCode) {

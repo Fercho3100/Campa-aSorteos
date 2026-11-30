@@ -35,5 +35,6 @@
     <footer class="mx-auto max-w-xl px-5 pb-10 text-sm text-zinc-500">
         <a href="{{ route('campaign.terms', $campaign) }}" class="underline">Bases y condiciones</a>
     </footer>
+    @stack('scripts')
 </body>
 </html>

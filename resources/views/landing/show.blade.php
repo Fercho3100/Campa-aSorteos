@@ -51,6 +51,7 @@
                 <label class="flex gap-2 items-start text-sm"><input type="checkbox" name="marketing_opt_in" value="1">
                     <span>Autorizo recibir información y publicidad de {{ $campaign->brand->name }}. (Opcional)</span></label>
 
+                @include('landing.partials.captcha')
                 @if($errors->any())<div class="text-sm text-red-600">{{ $errors->first() }}</div>@endif
                 <button class="btn">Continuar</button>
             </form>
@@ -79,6 +80,7 @@
 
                 @include('landing.partials.custom-fields', ['fields' => $entryFields])
 
+                @include('landing.partials.captcha')
                 @if($errors->any())<div class="text-sm text-red-600">{{ $errors->first() }}</div>@endif
                 <button class="btn">Participar</button>
             </form>
