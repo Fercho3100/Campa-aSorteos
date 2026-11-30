@@ -106,7 +106,8 @@ Para agregar un método nuevo: case en `ActivationMethod`, columna fuente en `en
 
 Hecho: esquema completo, modelos, motor (3 modalidades × 2 métodos), sorteo, planificador de cupos, generación de códigos, preguntas personalizadas, landing funcional sin juego, seeder demo, tests de dominio.
 
-**Importante:** el kit se escribió sin poder ejecutar Composer. Lo primero es correr `php artisan test` y corregir lo que falle antes de construir encima.
+Base verificada (Etapa 0): Laravel 13 + Filament v5.12, migraciones + seeder demo OK, `php artisan test` en verde,
+landing probada en el navegador (registro, código, factura) y login al panel. El kit original está en `docs/kit/`.
 
 ## Roadmap
 

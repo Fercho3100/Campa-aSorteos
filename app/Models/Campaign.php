@@ -19,6 +19,19 @@ class Campaign extends Model
 
     protected $guarded = ['id'];
 
+    /**
+     * Mismos valores por defecto que la migración. Sin esto, un modelo recién creado
+     * (sin ->fresh()) tiene timezone = null y localNow()/CreateAward fallan.
+     */
+    protected $attributes = [
+        'status' => 'draft',
+        'activation_method' => 'printed_code',
+        'game_type' => 'tombola',
+        'timezone' => 'America/Costa_Rica',
+        'max_wins_per_participant' => 1,
+        'claim_window_days' => 30,
+    ];
+
     protected function casts(): array
     {
         return [
