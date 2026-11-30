@@ -12,8 +12,9 @@ const keys = process.argv.slice(2)
 const out = path.join(__dirname, '..', 'public', 'images', 'landing-templates')
 
 ;(async () => {
-  let browser = await chromium.launch()
-  let context = await browser.newContext({ viewport: { width: 390, height: 520 }, deviceScaleFactor: 1.5 })
+  // Con proxy (HTTPS_PROXY) para que carguen las tipografías de Bunny Fonts.
+  let browser = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } } : {})
+  let context = await browser.newContext({ viewport: { width: 390, height: 520 }, deviceScaleFactor: 1.5, ignoreHTTPSErrors: !!process.env.HTTPS_PROXY })
   let page = await context.newPage()
   await page.goto(`${app}/admin/login`)
   await page.fill('input[type=email]', process.env.ADMIN_EMAIL || 'admin@promos.test')

@@ -176,6 +176,22 @@ Tenancy y permisos:
 - `lang/es/validation.php`: mensajes de validación en español (landing y panel).
 - `phpunit.xml` fuerza OCR y captcha apagados en los tests.
 
+**Plantillas de landing (diseño).** Cada campaña elige una plantilla (`campaigns.template`) y la adapta, o arma desde cero con «Libre».
+- Plantillas: `libre`, `fiesta`, `fresco`, `premium` en `resources/views/landing/templates/{clave}/` (`template.php` con tema
+  y contenido de ejemplo, `layout.blade.php`, `blocks/*`) + `resources/css/landing/{clave}.css` (importa `base.css`, el
+  contrato de clases `lp-*`). Si una plantilla no redefine un bloque se usa el de `libre`.
+- `App\Landing`: `TemplateRegistry`, `Theme` (tokens de la plantilla + lo que elige la marca, validado; texto sobre colores
+  por contraste WCAG; `--lp-surface`, `--lp-danger`, `color-scheme` según el fondo), `PageBlocks` (formulario y FAQ siempre
+  presentes), `SampleCampaign` (datos de ejemplo en memoria; `?imagenes=1` agrega fotos de `resources/landing-sample`).
+- Lo FUNCIONAL es compartido y no vive en las plantillas: `partials/participate-form` (registro/participación, errores
+  accesibles, captcha), `custom-fields`, `result-card`, juegos. Las plantillas solo estilizan.
+- Textos de ejemplo: marcadores `{campaign}`, `{brand}`, `{accion}`, `{Accion}`, `{fuente}`, `{fuentes}` (según el método).
+- Vistas previas (auth): `/plantillas/{clave}/vista-previa/{inicio|participar|factura|gana|pierde|bases}` (admite
+  `?primary=&secondary=&bg=&text=&font=&radius=&imagenes=1`) y `/c/{slug}/vista-previa/{pantalla}?plantilla=`.
+- Miniaturas del panel: `node scripts/landing-thumbnails.cjs libre fiesta fresco premium` (con la app corriendo).
+- Al agregar clases de Tailwind o CSS: `npm run build`. Tests: `tests/Feature/LandingTemplatesTest.php` recorre todas las
+  pantallas de cada plantilla.
+
 Gotchas de Filament v5 aprendidos:
 - Los closures reciben dependencias **por nombre**: `fn (Builder $query)`, `$record`, `$data`, `$get`… Con otro nombre
   (`$q`, `$r`) Filament no lo reconoce y el contenedor inyecta una instancia vacía.

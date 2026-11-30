@@ -674,9 +674,14 @@ body.lp-fiesta { display: flex; flex-direction: column; }
     .lp-fiesta .fi-btn-hero { font-size: 19px; padding-left: 16px; padding-right: 16px; }
     .lp-fiesta .ruleta { zoom: .86; }
     .lp-fiesta .game-stage { padding-left: 12px; padding-right: 12px; }
+    .lp-fiesta .lp-brand-name { font-size: 16px; }
+    .fi-header-cta { padding: 0 14px; font-size: 14px; }
+    .fi-header-inner { gap: 8px; }
 }
 @media (max-width: 280px) {
-    .lp-fiesta .ruleta { zoom: .6; }
+    .lp-fiesta .ruleta { zoom: .5; }
+    .lp-fiesta .game-stage { padding-left: 8px; padding-right: 8px; }
+    .lp-fiesta .fi-hero-title { font-size: 34px; }
     .lp-fiesta .lp-brand-name { font-size: 16px; }
     .fi-ticket { max-width: 100%; }
     .lp-fiesta .lp-countdown-grid { grid-template-columns: repeat(2, 1fr); }
@@ -684,3 +689,10 @@ body.lp-fiesta { display: flex; flex-direction: column; }
 }
 .lp-fiesta .fi-step { min-width: 0; }
 .lp-fiesta .fi-step-text { min-width: 0; overflow-wrap: anywhere; }
+.lp-fiesta .fi-prize > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 280px) {
+    .lp-fiesta .fi-prize { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+    .fi-prize-media { grid-row: auto; margin-bottom: 8px; }
+}
+.lp-fiesta .fi-form-card > .lp-error-summary:first-child { margin: 0 0 18px; }
+@media (min-width: 980px) { .fi-participate-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); } }
