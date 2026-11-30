@@ -5,14 +5,14 @@
     // sobre el fondo (WCAG ≥ 4,5). Los valores ya vienen validados por Theme (hex).
     $pmTokens = $theme->tokens;
     $pmBg = $pmTokens['background_color'];
-    $pmDark = \App\Landing\Theme::readableOn($pmBg) === '#ffffff';
+    $pmDark = $theme->isDark();
     $pmAccent = collect([$pmTokens['primary_color'], $pmTokens['secondary_color']])
         ->first(fn ($c) => \App\Landing\Theme::contrast($c, $pmBg) >= 4.5) ?? $pmTokens['text_color'];
     // Botón primario poco visible sobre el fondo → se le agrega un filete de acento.
     $pmEdge = \App\Landing\Theme::contrast($pmTokens['primary_color'], $pmBg) < 3;
-    // El head compartido imprime las variables con {{ }} y las comillas de las fuentes
-    // quedan como &#039; (CSS inválido). Se redefinen aquí desde la config (lista cerrada,
-    // nunca datos de la marca), con respaldo serif para el titular.
+    // Tipografías redefinidas con respaldo serif para el titular (si la fuente web no
+    // carga, se mantiene el carácter elegante). Valores de la config: lista cerrada,
+    // nunca datos de la marca.
     $pmFont = config('landing.fonts')[$pmTokens['font_pair']];
     $pmCss = "--lp-font-heading: '{$pmFont['heading']}', Georgia, 'Times New Roman', serif; --lp-font-body: '{$pmFont['body']}', ui-sans-serif, system-ui, sans-serif;";
 @endphp
@@ -23,7 +23,7 @@
     <style>:root { --pm-accent: {{ $pmAccent }}; {!! $pmCss !!} }</style>
 </head>
 <body class="lp lp-premium {{ $pmDark ? 'pm-dark' : 'pm-light' }} {{ $pmEdge ? 'pm-edge' : '' }}">
-    <a href="#participar" class="lp-skip">Ir al formulario</a>
+    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
     <header class="lp-header pm-header">
         <div class="lp-container lp-header-inner pm-header-inner">
             <span class="pm-rule" aria-hidden="true"></span>
@@ -35,6 +35,9 @@
                 @endif
             </a>
             <span class="pm-rule" aria-hidden="true"></span>
+            @isset($registrationFields)
+                <a href="#participar" class="pm-header-cta">Participar</a>
+            @endisset
         </div>
     </header>
     <main class="lp-container lp-main">

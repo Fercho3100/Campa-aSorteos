@@ -1,10 +1,36 @@
+@php
+    // Acento para TEXTOS y enlaces: el primer candidato (primario → mezclas con el texto → texto)
+    // que se lea con contraste AA (≥ 4,5) sobre todos los fondos donde aparece: el fondo, el
+    // "cielo" (secundario sobre fondo) y los tintes del primario. Otro para superficies blancas
+    // fijas (tarjeta ilustrada, chips). Valores ya validados por Theme (hex).
+    $frT = $theme->tokens;
+    $frRgb = fn (string $h) => array_map('hexdec', str_split(ltrim(strlen($h) === 4 ? preg_replace('/(.)/', '$1$1', ltrim($h, '#')) : $h, '#'), 2));
+    $frMix = function (string $a, string $b, float $wa) use ($frRgb): string {
+        [$x, $y] = [$frRgb($a), $frRgb($b)];
+        return '#'.implode('', array_map(fn ($i) => str_pad(dechex((int) round($x[$i] * $wa + $y[$i] * (1 - $wa))), 2, '0', STR_PAD_LEFT), [0, 1, 2]));
+    };
+    $frPick = function (array $grounds) use ($frT, $frMix) {
+        $candidates = [$frT['primary_color'], $frMix($frT['primary_color'], $frT['text_color'], .72), $frMix($frT['primary_color'], $frT['text_color'], .5), $frMix($frT['primary_color'], $frT['text_color'], .25), $frT['text_color']];
+        foreach ($candidates as $c) {
+            if (collect($grounds)->every(fn ($g) => \App\Landing\Theme::contrast($c, $g) >= 4.5)) {
+                return $c;
+            }
+        }
+        return \App\Landing\Theme::readableOn($grounds[0]);
+    };
+    $frBg = $frT['background_color'];
+    $frAccent = $frPick([$frBg, $frMix($frT['secondary_color'], $frBg, .42), $frMix($frT['primary_color'], $frBg, .14), $frMix($frBg, '#ffffff', .88)]);
+    $frAccentOnWhite = collect([$frT['primary_color'], $frMix($frT['primary_color'], '#0b1a17', .6), $frMix($frT['primary_color'], '#0b1a17', .35)])
+        ->first(fn ($c) => \App\Landing\Theme::contrast($c, '#ffffff') >= 4.5 && \App\Landing\Theme::contrast($c, $frMix($frT['primary_color'], '#ffffff', .1)) >= 4.5) ?? '#0b1a17';
+@endphp
 <!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
     @include('landing.partials.head')
+    <style>.lp-fresco { --fr-accent: {{ $frAccent }}; --fr-accent-w: {{ $frAccentOnWhite }}; }</style>
 </head>
 <body class="lp lp-fresco">
-    <a href="#participar" class="lp-skip">Ir al formulario</a>
+    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
 
     {{-- Fondo: "cielo" degradado con formas orgánicas (solo decoración). --}}
     <div class="fr-sky" aria-hidden="true">
@@ -44,6 +70,12 @@
             </nav>
         </div>
     </footer>
+    @isset($registrationFields)
+        @if($campaign->isOpen())
+            {{-- Atajo fijo en celular: se oculta solo cuando el formulario está a la vista (CSS, sin JS). --}}
+            <a href="#participar" class="lp-btn fr-float-cta" aria-hidden="true" tabindex="-1">¡Quiero participar!</a>
+        @endif
+    @endisset
     @stack('scripts')
 </body>
 </html>

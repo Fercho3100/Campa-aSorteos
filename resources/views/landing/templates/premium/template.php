@@ -17,9 +17,9 @@ return [
     'blocks' => [
         ['type' => 'hero', 'data' => [
             'title' => '{campaign}',
-            'subtitle' => 'Cada compra es una invitación. Ingresá tu código y descubrí al instante si el gran premio es tuyo.',
+            'subtitle' => 'Cada compra es una invitación. {Accion} y descubrí al instante si el gran premio es tuyo.',
         ]],
-        ['type' => 'countdown', 'data' => ['title' => 'La promoción cierra en', 'target' => 'end']],
+        ['type' => 'participate', 'data' => []],
         ['type' => 'prizes', 'data' => [
             'title' => 'Premios a la altura',
             'text' => 'Una selección pensada para celebrar en grande.',
@@ -28,16 +28,16 @@ return [
             'title' => 'Tres pasos, un gran momento',
             'steps' => [
                 'Comprá tu producto {brand} participante.',
-                'Ingresá el código impreso en el empaque.',
+                '{Accion}.',
                 'Girá la tómbola y descubrí tu premio al instante.',
             ],
         ]],
-        ['type' => 'participate', 'data' => []],
-        ['type' => 'faq', 'data' => ['title' => 'Preguntas frecuentes']],
+        ['type' => 'countdown', 'data' => ['title' => 'La promoción cierra en', 'target' => 'end']],
         ['type' => 'cta', 'data' => [
             'text' => 'El próximo ganador puede ser vos.',
             'button_label' => 'Participar ahora',
         ]],
+        ['type' => 'faq', 'data' => ['title' => 'Preguntas frecuentes']],
     ],
     'game' => 'tombola',
 ];

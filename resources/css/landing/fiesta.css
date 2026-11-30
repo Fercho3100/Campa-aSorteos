@@ -117,27 +117,29 @@
 }
 .fi-confetti {
     position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: var(--lp-secondary); opacity: .42;
+    background: var(--lp-secondary); opacity: .3;
     -webkit-mask: var(--fi-confetti) 0 0 / 260px 260px repeat; mask: var(--fi-confetti) 0 0 / 260px 260px repeat;
     animation: fi-drift 30s linear infinite;
 }
 .fi-confetti::after {
-    content: ""; position: absolute; inset: 0; background: var(--lp-on-primary); opacity: .3;
+    content: ""; position: absolute; inset: 0; background: var(--lp-on-primary); opacity: .18;
     -webkit-mask: var(--fi-confetti) 130px 90px / 200px 200px repeat; mask: var(--fi-confetti) 130px 90px / 200px 200px repeat;
 }
 @keyframes fi-drift { to { -webkit-mask-position: 0 260px; mask-position: 0 260px; } }
 
-.fi-hero-grid { display: grid; gap: 30px; }
+.fi-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
+.fi-hero-copy { min-width: 0; }
 .fi-hero-copy { display: flex; flex-direction: column; align-items: flex-start; }
 .fi-kicker {
     display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px;
-    padding: 6px 14px 6px 10px; border-radius: 999px;
-    background: color-mix(in srgb, var(--lp-on-primary) 14%, var(--lp-primary));
+    max-width: 100%; padding: 6px 14px 6px 10px; border-radius: 999px; white-space: normal; line-height: 1.25;
+    /* Píldora de tinta oscura: contraste garantizado con cualquier primario. */
+    background: var(--fi-ink); color: #fff;
     font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
 }
-.fi-kicker-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lp-secondary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lp-secondary) 35%, transparent); }
+.fi-kicker-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lp-secondary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lp-secondary) 35%, transparent); }
 .fi-hero-title {
-    font-size: clamp(52px, 15.5vw, 104px);
+    font-size: clamp(40px, 15.5vw, 104px);
     text-wrap: balance; overflow-wrap: anywhere;
     text-shadow: 0 4px 0 var(--fi-primary-deep);
 }
@@ -154,8 +156,8 @@
 .lp-fiesta .fi-btn-hero:focus-visible { outline-color: var(--lp-on-primary); }
 .lp-fiesta .fi-hero .lp-dates {
     align-self: center; margin: 0; padding: 7px 14px; border-radius: 999px;
-    color: var(--lp-on-primary); font-size: 14px; font-weight: 600; text-align: center;
-    background: color-mix(in srgb, var(--lp-on-primary) 12%, var(--lp-primary));
+    max-width: 100%; color: #fff; font-size: 14px; font-weight: 600; text-align: center;
+    background: var(--fi-ink);
 }
 
 /* Arte de la portada: sticker con la cantidad de premios + boleto del premio mayor (+ foto). */
@@ -185,7 +187,7 @@
 }
 .fi-ticket::before { left: -12px; clip-path: inset(0 0 0 50%); }
 .fi-ticket::after { right: -12px; clip-path: inset(0 50% 0 0); }
-.fi-ticket-tag { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--lp-primary); color: var(--lp-on-primary); padding: 4px 8px; border-radius: 6px; }
+.fi-ticket-tag { align-self: flex-start; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; background: var(--lp-primary); color: var(--lp-on-primary); padding: 4px 8px; border-radius: 6px; }
 .fi-ticket-name { font-size: 19px; line-height: 1.1; margin-top: 4px; }
 .fi-ticket-desc { font-size: 14px; color: var(--fi-ink-soft); }
 
@@ -248,6 +250,7 @@
 /* Tarjeta del formulario: papel blanco, contorno grueso, sombra en color de marca. */
 .lp-fiesta .lp-card {
     background: var(--fi-paper); color: var(--fi-ink);
+    color-scheme: light; --lp-danger: #b91c1c; --lp-focus: var(--fi-ink);
     --lp-muted: var(--fi-ink-soft); --lp-border: #d6d0cb;
     border: 3px solid var(--fi-line); border-radius: var(--fi-r);
     box-shadow: 8px 8px 0 var(--fi-line);
@@ -267,10 +270,10 @@
 .lp-fiesta .lp-hint { color: var(--fi-ink-soft); font-size: 13.5px; }
 .lp-fiesta .lp-field {
     min-height: 54px; padding: 13px 15px; font-size: 17px; color: var(--fi-ink);
-    background-color: #fff; border: 2px solid #a8a29e; border-radius: var(--fi-r-sm);
+    background-color: #fff; border: 2px solid #78716c; border-radius: var(--fi-r-sm);
     transition: border-color .15s ease, box-shadow .15s ease;
 }
-.lp-fiesta .lp-field::placeholder { color: #8a837d; }
+.lp-fiesta .lp-field::placeholder { color: #6f6863; }
 .lp-fiesta .lp-field:hover { border-color: #78716c; }
 .lp-fiesta .lp-field:focus, .lp-fiesta .lp-field:focus-visible {
     outline: none; border-color: var(--fi-ink);
@@ -285,7 +288,7 @@
     border: 3px dashed var(--fi-ink);
     background-color: color-mix(in srgb, var(--lp-secondary) 16%, #fff);
 }
-.lp-fiesta .lp-field-code::placeholder { color: #9b948e; letter-spacing: .16em; }
+.lp-fiesta .lp-field-code::placeholder { color: #5f5853; letter-spacing: .16em; }
 .lp-fiesta .lp-field-code:focus { border-style: solid; }
 
 .lp-fiesta .lp-check { gap: 12px; font-size: 15px; line-height: 1.4; color: var(--fi-ink); padding: 4px 0; }
@@ -295,14 +298,14 @@
 .lp-fiesta .lp-options { gap: 10px; }
 .lp-fiesta .lp-option {
     min-height: 54px; padding: 12px 16px; gap: 12px; font-weight: 600;
-    border: 2px solid #a8a29e; border-radius: var(--fi-r-sm); color: var(--fi-ink);
+    border: 2px solid #78716c; border-radius: var(--fi-r-sm); color: var(--fi-ink);
 }
 .lp-fiesta .lp-option:has(input:checked) {
     border-color: var(--fi-ink); background: color-mix(in srgb, var(--lp-primary) 9%, #fff);
     box-shadow: 3px 3px 0 var(--lp-primary);
 }
 .lp-fiesta .lp-file {
-    min-height: 96px; gap: 14px; padding: 16px; border: 3px dashed #a8a29e; border-radius: var(--fi-r);
+    min-height: 96px; gap: 14px; padding: 16px; border: 3px dashed #78716c; border-radius: var(--fi-r);
     background: color-mix(in srgb, var(--lp-secondary) 10%, #fff); color: var(--fi-ink);
 }
 .lp-fiesta .lp-file:hover { border-color: var(--fi-ink); }
@@ -339,7 +342,7 @@
 .lp-fiesta .fi-prize .lp-prize-img { width: 84px; height: 84px; margin: 0; border-radius: var(--fi-r-sm); object-fit: cover; }
 .fi-prize-qty {
     margin-top: -12px; position: relative; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
-    background: var(--lp-primary); color: var(--lp-on-primary); font-size: 12px; font-weight: 700; line-height: 1.1;
+    background: var(--lp-primary); color: var(--lp-on-primary); font-size: 13px; font-weight: 700; line-height: 1.1;
     transform: rotate(-4deg); box-shadow: 0 0 0 2px var(--fi-paper);
 }
 .fi-prize-qty strong { font-size: 15px; }
@@ -348,7 +351,7 @@
 .lp-fiesta .fi-prize.is-top { border-color: var(--fi-primary-deep); box-shadow: 6px 6px 0 var(--lp-primary); background: color-mix(in srgb, var(--lp-secondary) 14%, #fff); }
 .fi-prize-flag {
     position: absolute; top: -14px; right: 14px; padding: 5px 12px; border-radius: 999px;
-    background: var(--lp-secondary); color: var(--lp-on-secondary); font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--lp-secondary); color: var(--lp-on-secondary); font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
     box-shadow: 0 0 0 3px var(--fi-secondary-deep); transform: rotate(4deg);
 }
 
@@ -369,7 +372,7 @@
     padding: 14px 4px 10px; box-shadow: 0 4px 0 var(--fi-secondary-deep);
 }
 .lp-fiesta .lp-countdown-grid strong { font-size: clamp(30px, 9vw, 46px); }
-.lp-fiesta .lp-countdown-grid span { color: inherit; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-top: 6px; }
+.lp-fiesta .lp-countdown-grid span { color: inherit; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; margin-top: 6px; }
 .fi-countdown-date { margin: 12px 0 0; font-weight: 700; }
 
 /* ---------- Llamado a la acción ---------- */
@@ -509,7 +512,7 @@
 .lp-fiesta .lp-result-card > * { position: relative; }
 .lp-fiesta .lp-result-card > .lp-voucher {
     position: relative; margin: 4px auto 8px; width: 100%; max-width: 360px;
-    padding: 20px 16px; font-size: clamp(22px, 7vw, 28px); letter-spacing: .16em; color: var(--fi-ink);
+    padding: 20px 18px; font-size: clamp(22px, 7.4vw, 30px); letter-spacing: .08em; white-space: nowrap; color: var(--fi-ink);
     background: color-mix(in srgb, var(--lp-secondary) 32%, #fff);
     border: 3px dashed var(--fi-ink); border-radius: var(--fi-r-sm);
     -webkit-mask: radial-gradient(circle 11px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
@@ -614,3 +617,46 @@ body.lp-fiesta { display: flex; flex-direction: column; }
 }
 .lp-fiesta .lp-more[open] summary::before { content: "–"; }
 .lp-fiesta .lp-prose > p:last-child { margin-top: 28px; }
+
+/* ---------- Errores del formulario ---------- */
+.lp-fiesta .lp-error-summary {
+    color: #7f1d1d; background: #fef2f2; border: 2px solid #dc2626; border-left-width: 8px;
+    border-radius: var(--fi-r-sm); padding: 14px 16px; font-size: 15px; margin: 18px 0 0;
+}
+.lp-fiesta .lp-error-summary strong { font-family: var(--lp-font-heading); font-weight: 800; font-synthesis: none; font-size: 16px; }
+.lp-fiesta .lp-error-summary ul { margin-top: 6px; }
+.lp-fiesta .lp-error-summary li + li { margin-top: 2px; }
+.lp-fiesta .lp-error-summary:focus { outline: 3px solid #7f1d1d; outline-offset: 3px; }
+.lp-fiesta .lp-field[aria-invalid="true"] { border-color: #b91c1c; border-width: 3px; background-color: #fff8f8; }
+.lp-fiesta .lp-field[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px rgb(220 38 38 / .28); }
+.lp-fiesta .lp-file:has(input[aria-invalid="true"]) { border-color: #b91c1c; background: #fff8f8; }
+.lp-fiesta .lp-field-error { display: flex; gap: 8px; align-items: flex-start; color: #b91c1c; font-size: 14px; font-weight: 700; line-height: 1.35; }
+.lp-fiesta .lp-field-error::before {
+    content: "!"; flex: none; width: 20px; height: 20px; margin-top: 0; display: grid; place-items: center;
+    border-radius: 50%; background: #b91c1c; color: #fff; font: 800 13px/1 var(--lp-font-body);
+}
+.lp-fiesta .lp-form > .lp-hint:first-of-type { margin-bottom: -4px; }
+.lp-fiesta .lp-check { min-height: 44px; align-items: center; }
+.lp-fiesta .lp-check-link { padding-left: 36px; min-height: 32px; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-weight: 700; color: var(--fi-ink); }
+.lp-fiesta .lp-check-link .lp-optional { font-weight: 400; }
+.lp-fiesta .lp-file-preview { width: 64px; height: 64px; border-radius: var(--fi-r-sm); border: 3px solid var(--fi-ink); }
+.lp-fiesta .lp-row { gap: 10px; }
+
+/* ---------- Resultado (premio, comprobante, copiar) ---------- */
+.lp-fiesta .lp-result-card > .lp-result-prize { font-size: 19px; line-height: 1.35; margin: 0; }
+.lp-fiesta .lp-result-prize strong { display: block; font-family: var(--lp-font-heading); font-weight: 800; font-synthesis: none; font-size: clamp(22px, 6vw, 28px); line-height: 1.1; color: var(--fi-ink); margin-top: 4px; }
+.lp-fiesta .lp-result-card > .lp-result-label { margin: 10px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fi-ink-soft); }
+.lp-fiesta .lp-voucher-actions { gap: 8px; }
+.lp-fiesta .lp-voucher-actions .lp-hint { text-align: center; }
+.lp-fiesta .lp-btn-small { min-height: 48px; padding: 8px 22px; font-size: 16px; box-shadow: 0 4px 0 var(--fi-secondary-deep); }
+.lp-fiesta .lp-btn-small:active { box-shadow: 0 1px 0 var(--fi-secondary-deep); }
+.lp-fiesta .lp-result-claim { text-align: left; margin-top: 6px; padding: 14px 16px; border-radius: var(--fi-r-sm); background: #f6f3f0; color: var(--fi-ink); }
+.lp-fiesta .lp-result-card > .lp-result-emoji-lost { background: color-mix(in srgb, var(--lp-secondary) 45%, #fff); box-shadow: 0 0 0 4px var(--fi-paper), 0 0 0 7px color-mix(in srgb, var(--lp-secondary) 45%, #fff); }
+
+/* Premio mayor en la columna del formulario (solo computadora: llena el espacio libre). */
+.fi-aside-ticket { display: none; }
+@media (min-width: 980px) {
+    .fi-aside-ticket { display: flex; max-width: 320px; margin: 22px 0 0 12px; padding: 18px 24px 20px; transform: rotate(-2deg); }
+    .fi-aside-ticket .fi-ticket-name { font-size: 26px; }
+    .fi-aside-ticket::before, .fi-aside-ticket::after { background: var(--fi-band); }
+}

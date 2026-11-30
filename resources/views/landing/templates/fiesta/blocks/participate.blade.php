@@ -17,6 +17,14 @@
                 @endif
                 <li>Sabés al instante si ganaste.</li>
             </ul>
+            @php($topPrize = $campaign->prizes->sortBy('total_quantity')->first())
+            @if($topPrize)
+                <div class="fi-ticket fi-aside-ticket" aria-hidden="true">
+                    <span class="fi-ticket-tag">Premio mayor</span>
+                    <span class="fi-ticket-name">{{ $topPrize->name }}</span>
+                    @if($topPrize->description)<span class="fi-ticket-desc">{{ $topPrize->description }}</span>@endif
+                </div>
+            @endif
         </div>
         <div class="lp-card fi-form-card">
             @include('landing.partials.participate-form')

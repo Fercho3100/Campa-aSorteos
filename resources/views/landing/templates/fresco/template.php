@@ -17,25 +17,25 @@ return [
     'blocks' => [
         ['type' => 'hero', 'data' => [
             'title' => '{campaign}',
-            'subtitle' => 'Cada empaque de {brand} trae un código. Ingresalo, raspá la tarjeta y descubrí al instante si ganaste.',
+            'subtitle' => 'Comprá tu producto favorito de {brand}, {accion} y raspá la tarjeta: al instante sabés si ganaste.',
         ]],
         ['type' => 'countdown', 'data' => ['title' => 'La promo cierra en', 'target' => 'end']],
+        ['type' => 'participate', 'data' => []],
         ['type' => 'how_it_works', 'data' => [
             'title' => 'Participar es así de fácil',
             'steps' => [
                 'Comprá tu producto favorito de {brand}.',
-                'Registrate una sola vez y escribí el código del empaque.',
+                'Registrate una sola vez y {accion}.',
                 'Raspá la tarjeta y mirá al instante si ganaste.',
             ],
         ]],
-        ['type' => 'participate', 'data' => []],
         ['type' => 'prizes', 'data' => [
             'title' => 'Premios que refrescan',
-            'text' => 'Hay premios todos los días. Entre más códigos ingresés, más oportunidades tenés.',
+            'text' => 'Hay premios todos los días. Entre más veces participés, más oportunidades tenés.',
         ]],
         ['type' => 'cta', 'data' => [
-            'text' => '¿Tenés otro empaque a mano? Cada código es una nueva oportunidad.',
-            'button_label' => 'Ingresar otro código',
+            'text' => '¿Hiciste otra compra? Cada {fuente} es una nueva oportunidad de ganar.',
+            'button_label' => 'Volver a participar',
         ]],
         ['type' => 'faq', 'data' => ['title' => 'Preguntas frecuentes']],
     ],

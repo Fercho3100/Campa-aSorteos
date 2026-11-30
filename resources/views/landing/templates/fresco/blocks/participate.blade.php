@@ -37,7 +37,7 @@
         </ul>
         <p class="fr-aside-note">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Tus datos se usan solo para esta promoción.
+            Usamos tus datos para gestionar esta promoción. Solo te escribimos con novedades si lo autorizás.
         </p>
     </aside>
     @endif

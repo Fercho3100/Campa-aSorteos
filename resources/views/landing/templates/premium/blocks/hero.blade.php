@@ -47,9 +47,6 @@
     </div>
 
     <div class="pm-hero-copy">
-        @if($brandName)
-            <p class="pm-eyebrow"><span>{{ $brandName }} presenta</span></p>
-        @endif
         <h1 class="lp-h1 pm-hero-title">{{ $data['title'] ?? $campaign->name }}</h1>
         <span class="pm-divider" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M12 0 L14 10 L24 12 L14 14 L12 24 L10 14 L0 12 L10 10 Z" fill="currentColor"/></svg></span>
         @if(!empty($data['subtitle']))<p class="lp-lead pm-hero-lead">{{ $data['subtitle'] }}</p>@endif
