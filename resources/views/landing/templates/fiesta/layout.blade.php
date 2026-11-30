@@ -4,7 +4,7 @@
     @include('landing.partials.head')
 </head>
 <body class="lp lp-fiesta">
-    <a href="#participar" class="lp-skip">Ir al formulario</a>
+    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
     <header class="lp-header fi-header">
         <div class="fi-wrap fi-header-inner">
             <a href="{{ route('campaign.show', $campaign) }}" class="fi-brand">

@@ -17,24 +17,24 @@ return [
     'blocks' => [
         ['type' => 'hero', 'data' => [
             'title' => '{campaign}',
-            'subtitle' => 'Comprá tus productos {brand}, ingresá el código del empaque y girá la ruleta. ¡Hay premios todos los días!',
+            'subtitle' => 'Comprá tus productos {brand}, {accion} y girá la ruleta. ¡Hay premios todos los días!',
         ]],
         ['type' => 'how_it_works', 'data' => [
             'title' => 'Así de fácil',
             'steps' => [
                 'Comprá cualquier producto participante.',
-                'Ingresá el código que viene dentro del empaque.',
+                '{Accion} en esta página.',
                 'Girá la ruleta y descubrí al instante si ganaste.',
             ],
         ]],
         ['type' => 'participate', 'data' => []],
         ['type' => 'prizes', 'data' => [
             'title' => 'Premios para todos los gustos',
-            'text' => 'Cada código es una oportunidad nueva. Entre más comprás, más chances tenés.',
+            'text' => 'Cada {fuente} es una oportunidad nueva. Entre más comprás, más chances tenés.',
         ]],
         ['type' => 'countdown', 'data' => ['title' => '¡Que no se te pase! La promo termina en', 'target' => 'end']],
         ['type' => 'cta', 'data' => [
-            'text' => '¿Ya tenés tu código? Ingresalo ahora y girá la ruleta.',
+            'text' => '¿Ya compraste? {Accion} y girá la ruleta.',
             'button_label' => '¡A jugar!',
         ]],
         ['type' => 'faq', 'data' => ['title' => 'Preguntas frecuentes']],
