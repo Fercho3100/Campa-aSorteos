@@ -15,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Tests\Support\BuildsCampaigns;
 use Tests\TestCase;
 
@@ -107,5 +108,35 @@ class InvoiceActivationTest extends TestCase
 
         $this->expectExceptionObject(new RedemptionException(AttemptOutcome::WrongMethod));
         $this->submit($c, $this->participant($c), 'X1');
+    }
+
+    public function test_approved_invoice_cannot_be_rejected_and_prize_stays_awarded(): void
+    {
+        $c = $this->invoiceCampaign(['win_probability' => 1]);
+        $prize = $this->prize($c, total: 1, todayQuota: 1);
+        $r = $this->submit($c, $this->participant($c), 'GANADORA1');
+        $admin = User::factory()->create();
+        app(ReviewInvoice::class)->approve($r->entry->invoice, $admin);
+
+        try {
+            app(ReviewInvoice::class)->reject($r->entry->invoice->fresh(), $admin, 'Cambio de opinión');
+            $this->fail('Debió impedir revisar dos veces');
+        } catch (InvalidArgumentException) {
+        }
+
+        $this->assertSame(1, $prize->fresh()->awarded_count);
+        $this->assertSame(InvoiceStatus::Approved, $r->entry->invoice->fresh()->status);
+        $this->assertSame(EntryResult::Won, $r->entry->fresh()->result);
+    }
+
+    public function test_rejected_invoice_cannot_be_approved(): void
+    {
+        $c = $this->invoiceCampaign(['win_probability' => 0]);
+        $r = $this->submit($c, $this->participant($c), 'X1');
+        $admin = User::factory()->create();
+        app(ReviewInvoice::class)->reject($r->entry->invoice, $admin, 'Ilegible');
+
+        $this->expectException(InvalidArgumentException::class);
+        app(ReviewInvoice::class)->approve($r->entry->invoice, $admin);
     }
 }
