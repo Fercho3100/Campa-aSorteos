@@ -20,6 +20,7 @@ Código, nombres de clases y columnas: en inglés. Comentarios: en español.
 composer run dev                       # server + queue + vite
 php artisan test                       # siempre antes de dar algo por terminado
 npm run test:js                        # lógica de los juegos (node --test)
+composer test:concurrency              # concurrencia real (requiere PostgreSQL, CONCURRENCY_DB_*)
 php artisan test --filter=Invoice      # un grupo
 php artisan migrate:fresh --seed --seeder=DemoCampaignSeeder
 php artisan queue:work                 # generación de lotes de códigos
@@ -81,6 +82,7 @@ Siempre llaman a las Actions. Si una pantalla necesita una operación nueva, se 
 
 1. **Un código o una factura = una participación.** Garantizado por índices únicos (`entries.code_id`, `entries.invoice_id`, `invoices (campaign_id, invoice_number)`) y por `lockForUpdate`.
 2. **Nunca se entregan más premios que `prizes.total_quantity` ni más que el cupo del día.** Todo incremento de `awarded_count` ocurre dentro de una transacción con la fila bloqueada, y se re-verifica después del lock (ver `PrizeAllocator`). No usar `increment()` sin lock en ningún otro lugar.
+   **Orden de locks:** participante → fuente (código/factura) → cupo → premio. Respetarlo en toda Action nueva (otro orden produjo deadlocks en PostgreSQL). Verificado con `composer test:concurrency`.
 3. **El resultado se decide en el servidor** al activar. La animación del juego (tómbola, ruleta, raspadita) solo presenta un resultado ya guardado. Nunca decidir en el frontend.
 4. **Toda decisión es auditable:** `entries.roll`, `roll_threshold`, `loss_reason`, `draws.seed`, `redemption_attempts`. No borrar ni sobrescribir estos datos; anular = cambiar estado.
 5. **Consentimientos separados:** aceptación de bases (obligatoria, versionada) ≠ autorización de publicidad (opcional, con fecha).
@@ -160,6 +162,20 @@ Tenancy y permisos:
   panel: acción "Vista previa del juego" en la campaña.
 - Tests: `tests/Feature/GameTest.php` y `npm run test:js` (`node --test`, sin dependencias) para la lógica de la ruleta.
 
+**Fase 4 (endurecimiento) terminada.**
+- Captcha: Cloudflare Turnstile en registro y participación (`App\Support\Turnstile`, `TURNSTILE_*`). Sin claves = apagado.
+  Falla cerrado si Cloudflare no responde. Claves de prueba oficiales: site `1x00000000000000000000AA`, secret
+  `1x0000000000000000000000000000000AA` (pasa) / `2x0000000000000000000000000000000AA` (falla).
+- Concurrencia real: `tests/Concurrency` (N procesos con largada común) contra PostgreSQL; `composer test:concurrency` con
+  `CONCURRENCY_DB_*` (base descartable). En CI hay un job con PostgreSQL. Encontró y se corrigieron: deadlock de la misma
+  persona en paralelo, factura duplicada en paralelo → 500, y misma foto en paralelo (índice único `photo_hash`).
+- Dominio propio: `campaigns.custom_domain` + middleware `ServeCampaignDomain`. Despliegue (DNS + Caddy on-demand TLS
+  con `/tls/allowed`): `docs/deploy/dominios-propios.md`. Usar `$campaign->publicUrl()` para enlaces públicos.
+- OCR: `InvoiceOcr` (`OCR_DRIVER=none|tesseract`), `InvoiceTextParser`, `Actions/Invoices/AnalyzeInvoice` (solo sugiere) y
+  `FillInvoiceFromOcr` (solo campos vacíos, a pedido). Requiere `tesseract-ocr tesseract-ocr-spa` (+ `poppler-utils` para PDF).
+- `lang/es/validation.php`: mensajes de validación en español (landing y panel).
+- `phpunit.xml` fuerza OCR y captcha apagados en los tests.
+
 Gotchas de Filament v5 aprendidos:
 - Los closures reciben dependencias **por nombre**: `fn (Builder $query)`, `$record`, `$data`, `$get`… Con otro nombre
   (`$q`, `$r`) Filament no lo reconoce y el contenedor inyecta una instancia vacía.
@@ -178,11 +194,13 @@ Ver «Estado actual». Pendiente menor: los correos no son idempotentes (un rein
 ### Fase 3 — Juego ✔
 Ver «Estado actual». Ideas a futuro: sonido opcional, confeti al ganar, más sectores/colores configurables en la ruleta.
 
-### Fase 4 — Endurecimiento
-- Turnstile/hCaptcha en registro y activación.
-- Test de concurrencia real en PostgreSQL (N procesos activando contra el último cupo).
-- OCR opcional de facturas (pre-llenado y sugerencia de aprobación; la decisión sigue siendo humana).
-- Dominio propio por campaña.
+### Fase 4 — Endurecimiento ✔
+Ver «Estado actual». Pendientes conocidos:
+- `ReviewInvoice::reject()` bloquea premio antes que cupo (orden inverso a `PrizeAllocator`): un rechazo simultáneo a una
+  activación podría dar deadlock (PostgreSQL lo detecta y aborta uno; el rechazo no reintenta). Riesgo bajo; no tocado.
+- Correos no idempotentes ante reintentos del listener.
+- OCR en la nube (más preciso con fotos malas) como driver alternativo, si se acepta enviar las fotos a un tercero.
+- Pre-llenado del formulario de la landing a partir de la foto (hoy el pre-llenado es en el panel).
 
 ## Escala
 

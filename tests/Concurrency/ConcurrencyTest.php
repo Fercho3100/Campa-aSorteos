@@ -89,6 +89,8 @@ class ConcurrencyTest extends TestCase
                     'APP_ENV' => 'testing',
                     'QUEUE_CONNECTION' => 'sync',
                     'MAIL_MAILER' => 'array',
+                    'OCR_DRIVER' => 'none',
+                    'TURNSTILE_SITE_KEY' => '',
                     'CACHE_STORE' => 'array',
                     'FILESYSTEM_DISK' => 'local',
                     'LOG_CHANNEL' => 'stderr',
