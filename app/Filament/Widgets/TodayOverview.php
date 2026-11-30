@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\Awards\AwardResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Brand;
 use App\Support\BrandDashboardStats;
@@ -11,11 +12,18 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class TodayOverview extends StatsOverviewWidget
 {
+    protected int|string|array $columnSpan = 'full';
+
     protected static ?int $sort = 1;
 
     protected ?string $heading = 'Hoy';
 
     protected ?string $pollingInterval = '30s';
+
+    protected function getColumns(): int
+    {
+        return 4;
+    }
 
     protected function getStats(): array
     {
@@ -38,6 +46,10 @@ class TodayOverview extends StatsOverviewWidget
                 ->color($s['pending_winning_invoices'] > 0 ? 'warning' : 'gray')
                 ->icon('heroicon-o-document-magnifying-glass')
                 ->url(InvoiceResource::getUrl('index')),
+            Stat::make('Premios pendientes de entrega', number_format($s['pending_delivery']))
+                ->description('Por validar o validados, sin entregar')
+                ->icon('heroicon-o-truck')
+                ->url(AwardResource::getUrl('index')),
         ];
     }
 }
