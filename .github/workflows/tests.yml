@@ -3,7 +3,7 @@ name: Tests
 on:
   push:
     branches:
-      - master
+      - main
       - '*.x'
   pull_request:
   schedule:
@@ -33,7 +33,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, gd, intl
           coverage: none
 
       - name: Install Composer dependencies
@@ -45,5 +45,57 @@ jobs:
       - name: Generate app key
         run: php artisan key:generate
 
+      - name: Build assets (las vistas usan @vite)
+        run: npm ci && npm run build
+
       - name: Execute tests
         run: php artisan test
+
+      - name: JS tests (lógica de los juegos)
+        run: npm run test:js
+
+  # Concurrencia real: N procesos contra el mismo cupo / código / factura (tests/Concurrency).
+  concurrency:
+    runs-on: ubuntu-latest
+    name: Concurrencia (PostgreSQL)
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: promos
+          POSTGRES_PASSWORD: promos
+          POSTGRES_DB: promos_concurrency
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: 8.3
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_pgsql, sqlite, pdo_sqlite, gd, intl
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Concurrency tests
+        env:
+          CONCURRENCY_DB_DATABASE: promos_concurrency
+          CONCURRENCY_DB_USERNAME: promos
+          CONCURRENCY_DB_PASSWORD: promos
+        run: php artisan test --testsuite=Concurrency
