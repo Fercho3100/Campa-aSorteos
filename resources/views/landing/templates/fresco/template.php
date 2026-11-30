@@ -24,7 +24,7 @@ return [
         ['type' => 'how_it_works', 'data' => [
             'title' => 'Participar es así de fácil',
             'steps' => [
-                'Comprá tu producto favorito de {brand}.',
+                'Elegí cualquier producto participante de {brand}.',
                 'Registrate una sola vez y {accion}.',
                 'Raspá la tarjeta y mirá al instante si ganaste.',
             ],
