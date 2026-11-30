@@ -46,6 +46,16 @@ class User extends Authenticatable implements FilamentUser, HasTenants
 
     public function canAccessTenant(Model $tenant): bool
     {
-        return $this->is_super_admin || $this->brands()->whereKey($tenant)->exists();
+        return $this->canAccessBrand($tenant->getKey());
+    }
+
+    /** Base de todas las policies: el super admin entra a todas las marcas; el resto, solo a las suyas. */
+    public function canAccessBrand(int|string|null $brandId): bool
+    {
+        if ($brandId === null) {
+            return false;
+        }
+
+        return $this->is_super_admin || $this->brands()->whereKey($brandId)->exists();
     }
 }

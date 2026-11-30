@@ -22,7 +22,7 @@
     <header class="bg-brand text-white">
         <div class="mx-auto max-w-xl px-5 py-4 flex items-center gap-3">
             @if(!empty($b['logo']))
-                <img src="{{ Storage::url($b['logo']) }}" alt="{{ $campaign->brand->name }}" class="h-10">
+                <img src="{{ Storage::disk('public')->url($b['logo']) }}" alt="{{ $campaign->brand->name }}" class="h-10">
             @endif
             <span class="font-semibold">{{ $campaign->name }}</span>
         </div>

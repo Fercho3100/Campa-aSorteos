@@ -4,7 +4,7 @@
     {{-- HERO / contenido editable. TODO(fase 2): renderizar bloques de $campaign->content (Builder de Filament). --}}
     <section class="space-y-3">
         @if(!empty($campaign->branding['hero_image']))
-            <img src="{{ Storage::url($campaign->branding['hero_image']) }}" alt="" class="w-full rounded-2xl">
+            <img src="{{ Storage::disk('public')->url($campaign->branding['hero_image']) }}" alt="" class="w-full rounded-2xl">
         @endif
         <h1 class="text-3xl font-bold text-brand">{{ $campaign->name }}</h1>
         <p class="text-zinc-600">
@@ -19,7 +19,7 @@
             <ul class="grid grid-cols-2 gap-3">
                 @foreach($campaign->prizes as $prize)
                     <li class="bg-white rounded-xl p-3 shadow-sm">
-                        @if($prize->image_path)<img src="{{ Storage::url($prize->image_path) }}" alt="" class="rounded-lg mb-2">@endif
+                        @if($prize->image_path)<img src="{{ Storage::disk('public')->url($prize->image_path) }}" alt="" class="rounded-lg mb-2">@endif
                         <p class="font-semibold">{{ $prize->name }}</p>
                         <p class="text-sm text-zinc-500">{{ $prize->total_quantity }} disponibles</p>
                     </li>
