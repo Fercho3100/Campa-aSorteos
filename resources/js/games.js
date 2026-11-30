@@ -119,14 +119,18 @@ export function raspadita(config) {
             canvas.height = rect.height * ratio
             let ctx = canvas.getContext('2d')
             ctx.scale(ratio, ratio)
+            // La plantilla puede personalizar la capa: --game-foil-1, --game-foil-2, --game-foil-text, --game-font.
+            let css = getComputedStyle(canvas)
+            let token = (name, fallback) => css.getPropertyValue(name).trim() || fallback
+            let edge = token('--game-foil-1', '#a1a1aa')
             let gradient = ctx.createLinearGradient(0, 0, rect.width, rect.height)
-            gradient.addColorStop(0, '#a1a1aa')
-            gradient.addColorStop(0.5, '#d4d4d8')
-            gradient.addColorStop(1, '#a1a1aa')
+            gradient.addColorStop(0, edge)
+            gradient.addColorStop(0.5, token('--game-foil-2', '#d4d4d8'))
+            gradient.addColorStop(1, edge)
             ctx.fillStyle = gradient
             ctx.fillRect(0, 0, rect.width, rect.height)
-            ctx.fillStyle = '#3f3f46'
-            ctx.font = '600 18px system-ui, sans-serif'
+            ctx.fillStyle = token('--game-foil-text', '#3f3f46')
+            ctx.font = `700 18px ${token('--game-font', 'system-ui, sans-serif')}`
             ctx.textAlign = 'center'
             ctx.fillText('Raspá aquí', rect.width / 2, rect.height / 2 + 6)
             ctx.globalCompositeOperation = 'destination-out'

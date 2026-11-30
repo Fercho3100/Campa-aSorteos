@@ -45,6 +45,10 @@ class LandingPreviewController extends Controller
             'radius' => $request->query('radius'),
         ]);
 
+        if ($request->boolean('imagenes')) {
+            SampleCampaign::withImages($campaign);
+        }
+
         return $this->render($campaign, $screen, banner: false);
     }
 

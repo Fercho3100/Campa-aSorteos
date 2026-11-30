@@ -12,9 +12,10 @@
             {{-- El fondo va en un hijo: :style (rotación) reemplaza el style estático del contenedor. --}}
             <div class="ruleta-face" style="background: conic-gradient(@for($i = 0; $i < $sectors; $i++){{ $i % 2 === 0 ? 'var(--brand)' : '#ffffff' }} {{ $i * $size }}deg {{ ($i + 1) * $size }}deg{{ $i < $sectors - 1 ? ',' : '' }} @endfor)"></div>
             @for($i = 0; $i < $sectors; $i++)
-                <span class="ruleta-label" style="color: {{ $i % 2 === 0 ? 'var(--lp-on-primary, #fff)' : '#3f3f46' }}"
+                {{-- UN solo atributo style: si hay dos, el navegador descarta el segundo (la rotación). --}}
+                <span class="ruleta-label"
                       data-sector="{{ $i }}"
-                      style="transform: rotate({{ $i * $size + $size / 2 }}deg) translateY(-92px)">{{ $i % 2 === 0 ? '🎁 Premio' : 'Otra vez' }}</span>
+                      style="color: {{ $i % 2 === 0 ? 'var(--lp-on-primary, #fff)' : '#3f3f46' }}; transform: rotate({{ $i * $size + $size / 2 }}deg) translateY(-92px)">{{ $i % 2 === 0 ? '🎁 Premio' : 'Otra vez' }}</span>
             @endfor
         </div>
         <div class="ruleta-hub"></div>

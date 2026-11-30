@@ -2,9 +2,6 @@
 <html lang="es" class="no-js">
 <head>
     @include('landing.partials.head')
-    {{-- partials.head imprime los tokens con {{ }} y las comillas de las fuentes llegan como &#039; (CSS inválido).
-         Se repiten sin escapar: Theme::cssVariables() solo produce valores validados (hex y listas cerradas de config). --}}
-    <style>:root { {!! $theme->cssVariables() !!} }</style>
 </head>
 <body class="lp lp-fiesta">
     <a href="#participar" class="lp-skip">Ir al formulario</a>

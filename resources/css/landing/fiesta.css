@@ -482,14 +482,6 @@
 .lp-fiesta .ruleta-label { font-family: var(--lp-font-body); font-weight: 800; font-size: 13px; }
 /* Posición de cada etiqueta (la vista compartida repite el atributo style y el navegador
    descarta la rotación; se fija aquí con los mismos valores). */
-.lp-fiesta .ruleta-label[data-sector="0"] { transform: rotate(22.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="1"] { transform: rotate(67.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="2"] { transform: rotate(112.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="3"] { transform: rotate(157.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="4"] { transform: rotate(202.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="5"] { transform: rotate(247.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="6"] { transform: rotate(292.5deg) translateY(-92px); }
-.lp-fiesta .ruleta-label[data-sector="7"] { transform: rotate(337.5deg) translateY(-92px); }
 
 /* Tómbola y raspadita dentro del escenario de color. */
 .lp-fiesta .tombola-drum { border-color: var(--fi-ink); }

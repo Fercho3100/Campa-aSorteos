@@ -61,6 +61,11 @@ final class Theme
             '--lp-radius' => config('landing.radius')[$t['radius']]['value'],
             '--lp-font-heading' => "'{$font['heading']}', ui-sans-serif, system-ui, sans-serif",
             '--lp-font-body' => "'{$font['body']}', ui-sans-serif, system-ui, sans-serif",
+            // Superficie de tarjetas: más clara que el fondo en temas claros; levemente más clara en oscuros.
+            '--lp-surface' => $this->isDark()
+                ? "color-mix(in srgb, {$t['background_color']} 88%, #ffffff)"
+                : "color-mix(in srgb, {$t['background_color']} 40%, #ffffff)",
+            'color-scheme' => $this->isDark() ? 'dark' : 'light',
             // Compatibilidad con games.css (juegos de la vista de resultado).
             '--brand' => $t['primary_color'],
             '--brand-2' => $t['secondary_color'],
@@ -72,6 +77,12 @@ final class Theme
     public function fontsUrl(): string
     {
         return 'https://fonts.bunny.net/css?family='.config('landing.fonts')[$this->tokens['font_pair']]['family'].'&display=swap';
+    }
+
+    /** Fondo oscuro: el texto legible sobre él es blanco (captcha, color-scheme, etc.). */
+    public function isDark(): bool
+    {
+        return self::readableOn($this->tokens['background_color']) === '#ffffff';
     }
 
     public static function hex(?string $value): ?string

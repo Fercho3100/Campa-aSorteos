@@ -8,4 +8,6 @@
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link rel="stylesheet" href="{{ $theme->fontsUrl() }}">
 @vite(['resources/css/app.css', $tpl->stylesheet(), 'resources/js/landing.js'])
-<style>:root { {{ $theme->cssVariables() }} }</style>
+{{-- Sin escapar a propósito: Theme valida todo (colores hex, fuentes y radios de una lista cerrada en config).
+     Con {{ }} las comillas de las fuentes salían como &#039; y el CSS quedaba inválido. --}}
+<style>:root { {!! $theme->cssVariables() !!} }</style>

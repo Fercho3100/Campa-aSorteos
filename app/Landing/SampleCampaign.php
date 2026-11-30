@@ -9,6 +9,7 @@ use App\Models\Brand;
 use App\Models\Campaign;
 use App\Models\CampaignTerm;
 use App\Models\Prize;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Campaña de ejemplo EN MEMORIA (nunca se guarda) para mostrar una plantilla con
@@ -16,6 +17,22 @@ use App\Models\Prize;
  */
 final class SampleCampaign
 {
+    /** Imágenes de ejemplo (resources/landing-sample) copiadas al disco public para la vista previa con ?imagenes=1. */
+    public static function withImages(Campaign $campaign): Campaign
+    {
+        $disk = Storage::disk('public');
+        foreach (['hero.jpg', 'logo.svg', 'prize-1.jpg', 'prize-2.jpg', 'prize-3.jpg'] as $file) {
+            if (! $disk->exists("landing-sample/{$file}")) {
+                $disk->put("landing-sample/{$file}", file_get_contents(resource_path("landing-sample/{$file}")));
+            }
+        }
+
+        $campaign->branding = [...($campaign->branding ?? []), 'hero_image' => 'landing-sample/hero.jpg', 'logo' => 'landing-sample/logo.svg'];
+        $campaign->prizes->each(fn (Prize $p, int $i) => $p->image_path = 'landing-sample/prize-'.($i + 1).'.jpg');
+
+        return $campaign;
+    }
+
     public static function make(string $templateKey, ActivationMethod $method = ActivationMethod::PrintedCode): Campaign
     {
         $template = TemplateRegistry::get($templateKey);

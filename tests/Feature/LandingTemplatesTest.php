@@ -81,6 +81,16 @@ class LandingTemplatesTest extends TestCase
         }
     }
 
+    /** Las fuentes llevan comillas: si se escapan (&#039;) el CSS es inválido y no se aplican. */
+    public function test_theme_css_is_printed_unescaped_and_valid(): void
+    {
+        $c = $this->campaign(['branding' => ['font_pair' => 'elegante']]);
+
+        $this->get(route('campaign.show', $c))
+            ->assertSee("--lp-font-heading: 'Playfair Display'", false)
+            ->assertDontSee('&#039;Playfair', false);
+    }
+
     public function test_unknown_template_falls_back_to_libre(): void
     {
         $c = $this->campaign(['template' => 'inexistente']);
