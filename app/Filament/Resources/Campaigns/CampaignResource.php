@@ -53,6 +53,7 @@ class CampaignResource extends Resource
             RelationManagers\DrawsRelationManager::class,
             RelationManagers\ParticipantsRelationManager::class,
             RelationManagers\EntriesRelationManager::class,
+            RelationManagers\AttemptsRelationManager::class,
         ];
     }
 

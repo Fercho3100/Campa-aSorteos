@@ -280,6 +280,7 @@ class CampaignForm
                                 Repeater::make('steps')
                                     ->label('Pasos')
                                     ->simple(TextInput::make('text')->required())
+                                    ->addActionLabel('Agregar paso')
                                     ->minItems(1),
                             ]),
                         Block::make('prizes')

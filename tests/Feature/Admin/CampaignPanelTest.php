@@ -5,6 +5,8 @@ namespace Tests\Feature\Admin;
 use App\Actions\Participation\RedeemCode;
 use App\Enums\CampaignMode;
 use App\Enums\EntryResult;
+use App\Exceptions\RedemptionException;
+use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Filament\Resources\Campaigns\Pages\CreateCampaign;
 use App\Filament\Resources\Campaigns\Pages\EditCampaign;
 use App\Models\Brand;
@@ -114,5 +116,25 @@ class CampaignPanelTest extends TestCase
         $c = $this->campaign(['brand_id' => $this->brand->id]);
 
         Livewire::test(EditCampaign::class, ['record' => $c->slug])->assertActionHidden('executeDraw');
+    }
+
+    /** Todas las pestañas de la campaña se renderizan (atrapa relaciones o columnas rotas). */
+    public function test_every_relation_manager_renders(): void
+    {
+        $c = $this->campaign(['brand_id' => $this->brand->id]);
+        $this->prize($c, total: 3, todayQuota: 3);
+        [$code] = $this->codes($c, 1);
+        try {
+            app(RedeemCode::class)->handle($c, $this->participant($c), 'NOEXISTE', ip: '1.2.3.4');
+        } catch (RedemptionException) {
+        }
+        app(RedeemCode::class)->handle($c, $this->participant($c), $code, ip: '1.2.3.4');
+
+        foreach (CampaignResource::getRelations() as $manager) {
+            if (! $manager::canViewForRecord($c, EditCampaign::class)) {
+                continue;
+            }
+            Livewire::test($manager, ['ownerRecord' => $c, 'pageClass' => EditCampaign::class])->assertOk();
+        }
     }
 }

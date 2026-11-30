@@ -67,6 +67,7 @@ class Campaign extends Model
     public function entries(): HasMany { return $this->hasMany(Entry::class); }
     public function awards(): HasMany { return $this->hasMany(Award::class); }
     public function draws(): HasMany { return $this->hasMany(Draw::class); }
+    public function attempts(): HasMany { return $this->hasMany(RedemptionAttempt::class); }
 
     public function currentTerms(): HasOne
     {

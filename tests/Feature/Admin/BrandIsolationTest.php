@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use AnourValar\EloquentSerialize\Facades\EloquentSerializeFacade;
 use App\Actions\Participation\SubmitInvoice;
 use App\Enums\ActivationMethod;
 use App\Enums\AwardStatus;
@@ -17,6 +18,7 @@ use App\Models\Brand;
 use App\Models\Campaign;
 use App\Models\Invoice;
 use App\Models\User;
+use Filament\Actions\Exports\ExportDispatcher;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -155,6 +157,37 @@ class BrandIsolationTest extends TestCase
         // Control: la misma acción sí funciona sobre la marca propia.
         Livewire::test(ListInvoices::class)->callAction(TestAction::make('approve')->table($this->invoiceA));
         $this->assertSame(InvoiceStatus::Approved, $this->invoiceA->fresh()->status);
+    }
+
+    /**
+     * El Exporter corre en un worker de cola, sin panel ni tenant: el scope global de
+     * Filament no aplica ahí. La consulta serializada debe llevar el filtro de marca explícito.
+     */
+    public function test_exports_run_outside_the_panel_only_contain_own_brand(): void
+    {
+        // Captura la consulta que Filament manda a la cola en lugar de despacharla.
+        $dispatcher = new class
+        {
+            public ?string $query = null;
+
+            public function dispatch(...$args): void
+            {
+                $this->query = $args['serializedQuery'];
+            }
+        };
+        $this->app->instance(ExportDispatcher::class, $dispatcher);
+        $this->actingInPanelAs($this->userA, $this->brandA);
+
+        Livewire::test(ListAwards::class)->callAction('export');
+
+        $serialized = $dispatcher->query;
+        $this->assertNotNull($serialized, 'No se despachó la exportación');
+
+        Filament::setCurrentPanel(null); // como en el worker
+        $this->assertSame(2, Award::count(), 'Fuera del panel el scope de tenancy no debe aplicar (si no, el test no prueba nada)');
+        $ids = EloquentSerializeFacade::unserialize($serialized)->pluck('awards.id')->all();
+
+        $this->assertSame([Award::withoutGlobalScopes()->where('campaign_id', $this->campaignA->id)->value('id')], $ids);
     }
 
     public function test_policies_deny_other_brand(): void
