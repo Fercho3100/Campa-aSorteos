@@ -135,21 +135,31 @@ Tenancy y permisos:
 - Super admin: entra a todas las marcas con el selector (no hay vista global).
 - Tests: `tests/Feature/Admin/BrandIsolationTest.php`.
 
+**Fase 2 (comunicación y reportes) terminada.**
+- Correos: eventos `PrizeWon` (emitido en `CreateAward`, cubre las 3 modalidades) e `InvoiceRejected` (en `ReviewInvoice::reject`),
+  ambos `ShouldDispatchAfterCommit` → listeners en cola → `PrizeWonMail` (adjunta `VoucherPdf`) e `InvoiceRejectedMail`.
+  En dev `MAIL_MAILER=log`: los correos quedan en `storage/logs/laravel.log`. En producción configurar SMTP/SES.
+- PDF: `barryvdh/laravel-dompdf` (PHP puro). Vista `resources/views/pdf/voucher.blade.php`; descarga desde Premios asignados.
+- Landing: bloques del Builder en `resources/views/landing/blocks/{hero,how_it_works,prizes,cta}.blade.php`.
+  Tras agregar clases de Tailwind a vistas nuevas: `npm run build`.
+- Dashboard: `TodayOverview`, `ActivationsChart`, `AwardsVsQuotaChart`, `FailedAttemptsByIp` ← `BrandDashboardStats`.
+- Exportes: participantes, participaciones, ganadores (`AwardExporter`) y bitácora (relation manager Bitácora).
+- Tests: `Mail::fake()` por defecto en `tests/TestCase.php` (evita renderizar PDFs); `WinnerNotificationsTest` prueba el contenido real.
+
 Gotchas de Filament v5 aprendidos:
 - Los closures reciben dependencias **por nombre**: `fn (Builder $query)`, `$record`, `$data`, `$get`… Con otro nombre
   (`$q`, `$r`) Filament no lo reconoce y el contenedor inyecta una instancia vacía.
 - Exportaciones: necesitan `php artisan queue:work` y las notificaciones de base de datos del panel.
+- Las exportaciones corren en la cola, **fuera del panel**: el scope global de tenancy no aplica ahí. Si un Exporter sale de
+  un recurso top-level (no de un relation manager), agregar el filtro de marca explícito con `->modifyQueryUsing()`.
 
 ## Roadmap
 
 ### Fase 1 — Panel Filament ✔
 Ver «Estado actual».
 
-### Fase 2 — Comunicación y reportes
-- Evento `PrizeWon` → correo al ganador con comprobante (PDF). Correo de factura rechazada.
-- Dashboard (widgets; ya hay `TodayOverview` con lo de hoy): activaciones por día, ganadores vs cupo, premios pendientes de entrega, facturas pendientes, intentos fallidos por IP.
-- Exportes: ya existen `ParticipantExporter` y `EntryExporter` (CSV/XLSX). Faltan ganadores y bitácora de intentos.
-- Renderizar bloques del Builder (`campaigns.content`) en el landing.
+### Fase 2 — Comunicación y reportes ✔
+Ver «Estado actual». Pendiente menor: los correos no son idempotentes (un reintento del listener puede reenviar).
 
 ### Fase 3 — Juego
 - Tómbola animada (Alpine/Livewire) en la vista de resultado. Luego ruleta y raspadita según `game_type`.
