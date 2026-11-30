@@ -1,11 +1,12 @@
 @php($b = $campaign->branding ?? [])
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="no-js">
 <head>
+    <script>document.documentElement.classList.replace('no-js', 'js')</script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $campaign->name }}</title>
-    @vite(['resources/css/app.css'])
+    @vite(['resources/css/app.css', 'resources/js/landing.js'])
     <style>
         :root {
             --brand: {{ $b['primary_color'] ?? '#1d4ed8' }};

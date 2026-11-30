@@ -12,3 +12,8 @@ require __DIR__.'/campaigns.php';
 Route::get('/admin/facturas/{invoice}/foto', App\Http\Controllers\Admin\InvoicePhotoController::class)
     ->middleware(['auth', 'signed'])
     ->name('admin.invoices.photo');
+
+// Vista previa del juego (no crea participaciones). Solo usuarios del panel con acceso a la campaña.
+Route::get('/c/{campaign}/vista-previa-juego/{outcome}', App\Http\Controllers\Admin\GamePreviewController::class)
+    ->middleware('auth')
+    ->name('campaign.game-preview');

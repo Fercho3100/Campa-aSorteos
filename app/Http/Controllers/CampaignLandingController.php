@@ -101,7 +101,20 @@ class CampaignLandingController extends Controller
         $participant = $this->currentParticipant($campaign);
         abort_unless($participant && (int) $entry->participant_id === (int) $participant->id && (int) $entry->campaign_id === (int) $campaign->id, 404);
 
-        return view('landing.result', ['campaign' => $campaign, 'entry' => $entry->load('award.prize', 'invoice')]);
+        return view('landing.result', [
+            'campaign' => $campaign,
+            'entry' => $entry->load('award.prize', 'invoice'),
+            'game' => self::game($campaign),
+        ]);
+    }
+
+    /** Juego de presentación del resultado según la campaña (por defecto, tómbola). */
+    public static function game(Campaign $campaign, ?string $override = null): string
+    {
+        $games = ['tombola', 'ruleta', 'raspadita'];
+
+        return in_array($override, $games, true) ? $override
+            : (in_array($campaign->game_type, $games, true) ? $campaign->game_type : 'tombola');
     }
 
     private function currentParticipant(Campaign $campaign): ?Participant

@@ -19,6 +19,7 @@ Código, nombres de clases y columnas: en inglés. Comentarios: en español.
 ```bash
 composer run dev                       # server + queue + vite
 php artisan test                       # siempre antes de dar algo por terminado
+npm run test:js                        # lógica de los juegos (node --test)
 php artisan test --filter=Invoice      # un grupo
 php artisan migrate:fresh --seed --seeder=DemoCampaignSeeder
 php artisan queue:work                 # generación de lotes de códigos
@@ -146,6 +147,19 @@ Tenancy y permisos:
 - Exportes: participantes, participaciones, ganadores (`AwardExporter`) y bitácora (relation manager Bitácora).
 - Tests: `Mail::fake()` por defecto en `tests/TestCase.php` (evita renderizar PDFs); `WinnerNotificationsTest` prueba el contenido real.
 
+**Fase 3 (juego) terminada.**
+- Vista de resultado: `landing/result.blade.php` monta `landing/games/{tombola,ruleta,raspadita}.blade.php` según
+  `campaigns.game_type` (desconocido → tómbola). El resultado llega del servidor (`result: 'won'|'lost'`); el JS solo anima.
+  La tarjeta de resultado está en el HTML desde el principio (oculta con CSS hasta terminar el juego): no hay nada que
+  "adivinar" en el frontend porque ya está decidido y guardado.
+- JS: `resources/js/games.js` (componentes Alpine) + `resources/js/landing.js` (entry de Vite). Dependencia `alpinejs`
+  (~15 KB gz; la landing no carga Livewire). Para componer componentes usar `extend()` (conserva getters), no el spread.
+- Sin JS → se ve el resultado directo. `prefers-reduced-motion` o recarga de la página → resultado directo (sessionStorage).
+  Sorteo pendiente → sin juego.
+- Vista previa: `/c/{slug}/vista-previa-juego/{gana|pierde}?juego=ruleta` (auth + policy; no crea nada). Acceso desde el
+  panel: acción "Vista previa del juego" en la campaña.
+- Tests: `tests/Feature/GameTest.php` y `npm run test:js` (`node --test`, sin dependencias) para la lógica de la ruleta.
+
 Gotchas de Filament v5 aprendidos:
 - Los closures reciben dependencias **por nombre**: `fn (Builder $query)`, `$record`, `$data`, `$get`… Con otro nombre
   (`$q`, `$r`) Filament no lo reconoce y el contenedor inyecta una instancia vacía.
@@ -161,8 +175,8 @@ Ver «Estado actual».
 ### Fase 2 — Comunicación y reportes ✔
 Ver «Estado actual». Pendiente menor: los correos no son idempotentes (un reintento del listener puede reenviar).
 
-### Fase 3 — Juego
-- Tómbola animada (Alpine/Livewire) en la vista de resultado. Luego ruleta y raspadita según `game_type`.
+### Fase 3 — Juego ✔
+Ver «Estado actual». Ideas a futuro: sonido opcional, confeti al ganar, más sectores/colores configurables en la ruleta.
 
 ### Fase 4 — Endurecimiento
 - Turnstile/hCaptcha en registro y activación.

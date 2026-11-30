@@ -7,6 +7,7 @@ use App\Enums\CampaignMode;
 use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Models\Campaign;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\RestoreAction;
 use Filament\Forms\Components\Select;
@@ -37,6 +38,18 @@ class EditCampaign extends EditRecord
     {
         return [
             $this->executeDrawAction(),
+            ActionGroup::make([
+                Action::make('previewWin')
+                    ->label('Cuando gana')
+                    ->url(fn () => route('campaign.game-preview', [$this->record, 'gana']), shouldOpenInNewTab: true),
+                Action::make('previewLose')
+                    ->label('Cuando no gana')
+                    ->url(fn () => route('campaign.game-preview', [$this->record, 'pierde']), shouldOpenInNewTab: true),
+            ])
+                ->label('Vista previa del juego')
+                ->icon('heroicon-o-play-circle')
+                ->color('gray')
+                ->button(),
             Action::make('landing')
                 ->label('Ver landing')
                 ->icon('heroicon-o-arrow-top-right-on-square')
