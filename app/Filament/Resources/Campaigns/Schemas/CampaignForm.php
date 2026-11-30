@@ -5,6 +5,9 @@ namespace App\Filament\Resources\Campaigns\Schemas;
 use App\Enums\ActivationMethod;
 use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
+use App\Landing\Template;
+use App\Landing\TemplateRegistry;
+use App\Landing\Theme;
 use App\Models\Campaign;
 use App\Support\CampaignDomains;
 use App\Support\CustomFieldKey;
@@ -12,18 +15,23 @@ use App\Support\CustomFields;
 use BackedEnum;
 use Closure;
 use DateTimeZone;
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -31,6 +39,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 /**
@@ -247,28 +256,95 @@ class CampaignForm
 
     private static function landingTab(): Tab
     {
-        return Tab::make('Landing')
+        return Tab::make('Diseño')
             ->icon('heroicon-o-paint-brush')
             ->schema([
-                Section::make('Marca visual')
-                    ->statePath('branding')
-                    ->columns(2)
+                Section::make('Plantilla')
+                    ->description('Elegí un diseño y adaptalo a tu marca, o empezá desde cero con «Libre».')
                     ->schema([
-                        FileUpload::make('logo')
+                        Radio::make('template')
+                            ->hiddenLabel()
+                            ->options(fn () => collect(TemplateRegistry::all())->map(fn (Template $t) => new HtmlString(
+                                ($t->thumbnail() ? '<img src="'.e($t->thumbnail()).'" alt="" style="width:100%;max-width:220px;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:1px solid rgb(0 0 0 / .1);margin-bottom:6px">' : '')
+                                .'<strong>'.e($t->name).'</strong>'
+                            ))->all())
+                            ->descriptions(fn () => collect(TemplateRegistry::all())->map(fn (Template $t) => $t->description)->all())
+                            ->default(TemplateRegistry::DEFAULT)
+                            ->in(fn () => array_keys(TemplateRegistry::all()))
+                            ->required()
+                            ->live()
+                            ->columns(['default' => 1, 'sm' => 2, 'xl' => 4]),
+                        Actions::make([
+                            Action::make('useSample')
+                                ->label('Usar el contenido de ejemplo de la plantilla')
+                                ->icon('heroicon-o-sparkles')
+                                ->color('gray')
+                                ->requiresConfirmation()
+                                ->modalDescription('Reemplaza las secciones de la página por las de ejemplo de la plantilla, vuelve a sus colores y tipografía y usa su juego sugerido. Tus imágenes, preguntas frecuentes y reglas no se tocan. Los cambios se aplican al guardar.')
+                                ->action(function (Get $get, Set $set, ?Campaign $record) {
+                                    $key = $get('template') ?: TemplateRegistry::DEFAULT;
+                                    $brand = $record?->brand?->name ?? Filament::getTenant()?->name ?? '';
+                                    $set('content', TemplateRegistry::sampleContent($key, $get('name') ?: 'Tu promoción', $brand));
+                                    foreach (Theme::OVERRIDABLE as $field) {
+                                        $set("branding.{$field}", null);
+                                    }
+                                    $set('game_type', TemplateRegistry::get($key)->game);
+                                }),
+                            Action::make('preview')
+                                ->label('Vista previa')
+                                ->icon('heroicon-o-eye')
+                                ->color('gray')
+                                ->url(fn (Get $get, ?Campaign $record) => $record
+                                    ? route('landing.campaign-preview', [$record, 'inicio']).'?plantilla='.($get('template') ?: TemplateRegistry::DEFAULT)
+                                    : route('landing.template-preview', [$get('template') ?: TemplateRegistry::DEFAULT, 'inicio']), shouldOpenInNewTab: true)
+                                ->tooltip('Muestra lo guardado. Guardá antes para ver tus últimos cambios.'),
+                        ])->key('templateActions'),
+                    ]),
+                Section::make('Colores y tipografía')
+                    ->description('Vacío = lo que trae la plantilla. El texto de los botones se ajusta solo para que siempre se lea.')
+                    ->columns(['default' => 1, 'md' => 2])
+                    ->schema([
+                        ColorPicker::make('branding.primary_color')->label('Color principal')->live(onBlur: true)
+                            ->placeholder(fn (Get $get) => self::templateToken($get, 'primary_color')),
+                        ColorPicker::make('branding.secondary_color')->label('Color secundario')
+                            ->placeholder(fn (Get $get) => self::templateToken($get, 'secondary_color')),
+                        ColorPicker::make('branding.background_color')->label('Fondo de la página')->live(onBlur: true)
+                            ->placeholder(fn (Get $get) => self::templateToken($get, 'background_color')),
+                        ColorPicker::make('branding.text_color')->label('Color del texto')->live(onBlur: true)
+                            ->placeholder(fn (Get $get) => self::templateToken($get, 'text_color'))
+                            ->helperText(fn (Get $get) => self::contrastWarning($get)),
+                        Select::make('branding.font_pair')->label('Tipografía')
+                            ->options(fn () => collect(config('landing.fonts'))->map(fn ($f) => $f['label'])->all())
+                            ->placeholder(fn (Get $get) => 'De la plantilla: '.(config('landing.fonts')[self::templateToken($get, 'font_pair')]['label'] ?? '')),
+                        Select::make('branding.radius')->label('Bordes')
+                            ->options(fn () => collect(config('landing.radius'))->map(fn ($r) => $r['label'])->all())
+                            ->placeholder(fn (Get $get) => 'De la plantilla: '.(config('landing.radius')[self::templateToken($get, 'radius')]['label'] ?? '')),
+                    ]),
+                Section::make('Imágenes')
+                    ->columns(['default' => 1, 'md' => 2])
+                    ->schema([
+                        FileUpload::make('branding.logo')
                             ->label('Logo')
+                            ->helperText('PNG o SVG con fondo transparente.')
                             ->image()
                             ->disk('public')
                             ->directory('branding')
                             ->maxSize(2048),
-                        FileUpload::make('hero_image')
+                        FileUpload::make('branding.hero_image')
                             ->label('Imagen principal')
+                            ->helperText('Se usa en la portada si el bloque no tiene su propia imagen. Horizontal, mínimo 1600 px.')
                             ->image()
                             ->disk('public')
                             ->directory('branding')
                             ->maxSize(4096),
-                        ColorPicker::make('primary_color')->label('Color principal')->default('#b45309'),
-                        ColorPicker::make('secondary_color')->label('Color secundario')->default('#fde68a'),
                     ]),
+                Builder::make('content')
+                    ->label('Secciones de la página')
+                    ->helperText('Arrastrá para ordenar. Si no agregás «Formulario», va después de la portada; las preguntas frecuentes van al final.')
+                    ->addActionLabel('Agregar sección')
+                    ->collapsible()
+                    ->blockNumbers(false)
+                    ->blocks(self::blocks()),
                 Repeater::make('faq')
                     ->label('Preguntas frecuentes')
                     ->schema([
@@ -282,46 +358,79 @@ class CampaignForm
                 Textarea::make('claim_instructions')
                     ->label('Instrucciones para reclamar el premio')
                     ->rows(3),
-                Builder::make('content')
-                    ->label('Contenido de la página')
-                    ->addActionLabel('Agregar bloque')
-                    ->collapsible()
-                    ->blocks([
-                        Block::make('hero')
-                            ->label('Portada')
-                            ->icon('heroicon-o-photo')
-                            ->schema([
-                                TextInput::make('title')->label('Título')->required(),
-                                Textarea::make('subtitle')->label('Subtítulo')->rows(2),
-                                FileUpload::make('image')->label('Imagen')->image()->disk('public')->directory('content'),
-                            ]),
-                        Block::make('how_it_works')
-                            ->label('Cómo participar')
-                            ->icon('heroicon-o-list-bullet')
-                            ->schema([
-                                TextInput::make('title')->label('Título')->default('¿Cómo participar?'),
-                                Repeater::make('steps')
-                                    ->label('Pasos')
-                                    ->simple(TextInput::make('text')->required())
-                                    ->addActionLabel('Agregar paso')
-                                    ->minItems(1),
-                            ]),
-                        Block::make('prizes')
-                            ->label('Premios')
-                            ->icon('heroicon-o-gift')
-                            ->schema([
-                                TextInput::make('title')->label('Título')->default('Premios'),
-                                Textarea::make('text')->label('Texto')->rows(2),
-                            ]),
-                        Block::make('cta')
-                            ->label('Llamado a la acción')
-                            ->icon('heroicon-o-cursor-arrow-rays')
-                            ->schema([
-                                TextInput::make('text')->label('Texto')->required(),
-                                TextInput::make('button_label')->label('Botón')->default('Participá ya'),
-                            ]),
-                    ]),
             ]);
+    }
+
+    /** @return Block[] bloques de la landing (contrato en App\Landing; las plantillas los dibujan). */
+    private static function blocks(): array
+    {
+        $image = fn (string $name, string $label) => FileUpload::make($name)->label($label)->image()->disk('public')->directory('content')->maxSize(4096);
+
+        return [
+            Block::make('hero')->label('Portada')->icon('heroicon-o-photo')->schema([
+                TextInput::make('title')->label('Título')->required()->maxLength(90),
+                Textarea::make('subtitle')->label('Subtítulo')->rows(2)->maxLength(200),
+                $image('image', 'Imagen (opcional)'),
+            ]),
+            Block::make('countdown')->label('Cuenta regresiva')->icon('heroicon-o-clock')->schema([
+                TextInput::make('title')->label('Texto')->default('La promoción termina en')->maxLength(80),
+                Select::make('target')->label('Cuenta hasta')->options(['end' => 'El cierre de la campaña', 'draw' => 'La fecha del sorteo'])->default('end'),
+            ]),
+            Block::make('how_it_works')->label('Cómo participar')->icon('heroicon-o-list-bullet')->schema([
+                TextInput::make('title')->label('Título')->default('¿Cómo participar?'),
+                Repeater::make('steps')
+                    ->label('Pasos')
+                    ->simple(TextInput::make('text')->required()->maxLength(120))
+                    ->addActionLabel('Agregar paso')
+                    ->minItems(1),
+            ]),
+            Block::make('participate')->label('Formulario para participar')->icon('heroicon-o-pencil-square')->schema([
+                Placeholder::make('participate_info')->hiddenLabel()->content('Acá va el registro y el campo para el código o la factura. No necesita configuración.'),
+            ]),
+            Block::make('prizes')->label('Premios')->icon('heroicon-o-gift')->schema([
+                TextInput::make('title')->label('Título')->default('Premios'),
+                Textarea::make('text')->label('Texto')->rows(2),
+            ]),
+            Block::make('cta')->label('Llamado a la acción')->icon('heroicon-o-cursor-arrow-rays')->schema([
+                TextInput::make('text')->label('Texto')->required()->maxLength(120),
+                TextInput::make('button_label')->label('Botón')->default('Participá ya')->maxLength(30),
+            ]),
+            Block::make('text')->label('Texto')->icon('heroicon-o-bars-3-bottom-left')->schema([
+                TextInput::make('title')->label('Título')->maxLength(90),
+                Textarea::make('body')->label('Texto')->rows(4)->required(),
+            ]),
+            Block::make('image')->label('Imagen')->icon('heroicon-o-photo')->schema([
+                $image('image', 'Imagen')->required(),
+                TextInput::make('alt')->label('Descripción (para lectores de pantalla)')->maxLength(150),
+                TextInput::make('caption')->label('Pie de foto')->maxLength(150),
+            ]),
+            Block::make('faq')->label('Preguntas frecuentes')->icon('heroicon-o-question-mark-circle')->schema([
+                TextInput::make('title')->label('Título')->default('Preguntas frecuentes'),
+                Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
+            ]),
+        ];
+    }
+
+    /** Valor por defecto de la plantilla elegida (para mostrar como placeholder). */
+    private static function templateToken(Get $get, string $token): string
+    {
+        return (string) (TemplateRegistry::get($get('template'))->theme[$token] ?? '');
+    }
+
+    private static function contrastWarning(Get $get): ?string
+    {
+        $text = Theme::hex($get('branding.text_color')) ?? Theme::hex(self::templateToken($get, 'text_color'));
+        $bg = Theme::hex($get('branding.background_color')) ?? Theme::hex(self::templateToken($get, 'background_color'));
+
+        if (! $text || ! $bg) {
+            return null;
+        }
+
+        $ratio = Theme::contrast($text, $bg);
+
+        return $ratio < 4.5
+            ? sprintf('⚠ Poco contraste entre texto y fondo (%.1f:1). Se recomienda al menos 4,5:1 para que se lea bien.', $ratio)
+            : sprintf('Contraste texto/fondo: %.1f:1 ✓', $ratio);
     }
 
     private static function questionsTab(): Tab

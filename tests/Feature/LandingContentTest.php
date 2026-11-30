@@ -35,6 +35,6 @@ class LandingContentTest extends TestCase
         $c = $this->campaign(['name' => 'Campaña simple']);
         $this->prize($c);
 
-        $this->get("/c/{$c->slug}")->assertOk()->assertSeeInOrder(['Campaña simple', 'Premios', 'Registrate']);
+        $this->get("/c/{$c->slug}")->assertOk()->assertSeeInOrder(['Campaña simple', 'Registrate', 'Premios']); // el formulario va después de la portada
     }
 }

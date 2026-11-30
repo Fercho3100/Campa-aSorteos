@@ -1,10 +1,14 @@
-<ul class="grid grid-cols-2 gap-3">
+<ul class="lp-prizes">
     @foreach($campaign->prizes as $prize)
-        <li class="bg-white rounded-xl p-3 shadow-sm">
-            @if($prize->image_path)<img src="{{ Storage::disk('public')->url($prize->image_path) }}" alt="" class="rounded-lg mb-2">@endif
-            <p class="font-semibold">{{ $prize->name }}</p>
-            @if($prize->description)<p class="text-sm text-zinc-600">{{ $prize->description }}</p>@endif
-            <p class="text-sm text-zinc-500">{{ $prize->total_quantity }} disponibles</p>
+        <li class="lp-prize">
+            @if($prize->image_path)
+                <img src="{{ Storage::disk('public')->url($prize->image_path) }}" alt="{{ $prize->name }}" class="lp-prize-img" loading="lazy">
+            @else
+                <span class="lp-prize-icon" aria-hidden="true">🎁</span>
+            @endif
+            <p class="lp-prize-name">{{ $prize->name }}</p>
+            @if($prize->description)<p class="lp-prize-desc">{{ $prize->description }}</p>@endif
+            <p class="lp-prize-qty">{{ number_format($prize->total_quantity, 0, ',', '.') }} {{ $prize->total_quantity === 1 ? 'premio' : 'premios' }}</p>
         </li>
     @endforeach
 </ul>

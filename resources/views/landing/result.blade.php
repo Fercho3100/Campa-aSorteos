@@ -1,4 +1,4 @@
-@extends('landing.layout')
+@extends($tpl->layout())
 
 {{--
     El resultado YA está decidido y guardado en el servidor (Invariante 3). El juego
@@ -6,8 +6,8 @@
     Sin JavaScript se ve la tarjeta directamente.
 --}}
 @section('content')
-    @if($preview ?? false)
-        <p class="rounded-xl bg-amber-100 text-amber-900 text-sm p-3 text-center">
+    @if(($preview ?? false) && ! ($hideBanner ?? false))
+        <p class="lp-notice">
             Vista previa del juego «{{ $game }}» con resultado «{{ $entry->result === \App\Enums\EntryResult::Won ? 'ganó' : 'no ganó' }}». No es una participación real.
         </p>
     @endif
@@ -17,7 +17,7 @@
     @else
         <div
             x-data="{{ $game }}({ result: @js($entry->result === \App\Enums\EntryResult::Won ? 'won' : 'lost'), key: @js(($preview ?? false) ? 'preview-'.uniqid() : 'game-'.$entry->id) })"
-            class="game-pending space-y-4"
+            class="game-pending lp-game"
             :class="{ 'game-revealed': revealed }"
             data-game="{{ $game }}"
         >

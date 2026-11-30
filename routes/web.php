@@ -27,3 +27,9 @@ Route::get('/tls/allowed', function (Illuminate\Http\Request $request) {
         ? response('ok')
         : response('unknown', 404);
 })->middleware('throttle:60,1')->name('tls.allowed');
+
+// Vistas previas de la landing (plantillas con datos de ejemplo y campañas reales en borrador).
+Route::middleware('auth')->controller(App\Http\Controllers\Admin\LandingPreviewController::class)->group(function () {
+    Route::get('/plantillas/{template}/vista-previa/{screen?}', 'template')->name('landing.template-preview');
+    Route::get('/c/{campaign}/vista-previa/{screen?}', 'campaign')->name('landing.campaign-preview');
+});
