@@ -27,6 +27,9 @@ php artisan migrate:fresh --seed --seeder=DemoCampaignSeeder
 php artisan queue:work                 # generación de lotes de códigos
 ```
 
+Primer usuario en producción: `php artisan promos:admin` (pide correo, nombre, marca y contraseña oculta;
+`--brand-user` para un usuario de una sola marca). Nunca correr `migrate:fresh` ni el seeder demo en producción.
+
 Datos demo: panel `admin@promos.test` / `password`; landings `/c/tortillas-demo`
 (códigos `DEMO000001`…`DEMO000050`) y `/c/tortillas-factura`.
 
