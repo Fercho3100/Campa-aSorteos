@@ -66,12 +66,13 @@ class SubmitInvoice
                 // Participante primero (mismo orden de locks que RedeemCode; evita deadlocks).
                 Participant::query()->whereKey($participant->id)->lockForUpdate()->first();
 
-                // Chequeo rápido. NO alcanza bajo concurrencia (FOR UPDATE no bloquea filas que aún
-                // no existen): la garantía real son los índices únicos de número y de photo_hash.
+                // Chequeo rápido, SIN FOR UPDATE: la garantía real son los índices únicos de número y de
+                // photo_hash (ver el catch de abajo). Un FOR UPDATE sobre una fila que aún no existe no
+                // protege nada en PostgreSQL y en MySQL (REPEATABLE READ) toma bloqueos de huecos que
+                // producían deadlocks con envíos simultáneos de la misma factura (tests/Concurrency).
                 $duplicate = Invoice::query()
                     ->where('campaign_id', $campaign->id)
                     ->where(fn ($q) => $q->where('invoice_number', $number)->orWhere('photo_hash', $hash))
-                    ->lockForUpdate()
                     ->exists();
 
                 if ($duplicate) {

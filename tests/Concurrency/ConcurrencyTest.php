@@ -18,13 +18,13 @@ use Tests\TestCase;
 use Throwable;
 
 /**
- * Concurrencia REAL en PostgreSQL (CLAUDE.md › Fase 4): N procesos independientes
+ * Concurrencia REAL en MySQL o PostgreSQL (CLAUDE.md › Fase 4): N procesos independientes
  * golpean el mismo cupo/código/factura en el mismo instante y se verifican las
  * invariantes en la base de datos.
  *
  * No corre con la suite normal (SQLite no tiene bloqueos de fila). Para correrlo:
  *   composer test:concurrency
- * (requiere PostgreSQL; ver CONCURRENCY_DB_* en .env.example).
+ * (requiere MySQL o PostgreSQL; ver CONCURRENCY_DB_* en .env.example; CONCURRENCY_DB_CONNECTION=mysql|pgsql).
  */
 class ConcurrencyTest extends TestCase
 {
@@ -37,35 +37,40 @@ class ConcurrencyTest extends TestCase
         parent::setUp();
 
         if (! env('CONCURRENCY_DB_DATABASE')) {
-            $this->markTestSkipped('Configurá CONCURRENCY_DB_* (PostgreSQL) y usá composer test:concurrency.');
+            $this->markTestSkipped('Configurá CONCURRENCY_DB_* (MySQL o PostgreSQL) y usá composer test:concurrency.');
+        }
+
+        $driver = env('CONCURRENCY_DB_CONNECTION', 'mysql');
+        if (! in_array($driver, ['mysql', 'pgsql'], true)) {
+            $this->fail('CONCURRENCY_DB_CONNECTION debe ser mysql o pgsql (SQLite no tiene bloqueos de fila).');
         }
 
         $this->db = [
-            'DB_CONNECTION' => 'pgsql',
+            'DB_CONNECTION' => $driver,
             'DB_HOST' => env('CONCURRENCY_DB_HOST', '127.0.0.1'),
-            'DB_PORT' => env('CONCURRENCY_DB_PORT', '5432'),
+            'DB_PORT' => env('CONCURRENCY_DB_PORT', $driver === 'mysql' ? '3306' : '5432'),
             'DB_DATABASE' => env('CONCURRENCY_DB_DATABASE'),
             'DB_USERNAME' => env('CONCURRENCY_DB_USERNAME'),
             'DB_PASSWORD' => env('CONCURRENCY_DB_PASSWORD'),
         ];
 
         config([
-            'database.default' => 'pgsql',
-            'database.connections.pgsql.host' => $this->db['DB_HOST'],
-            'database.connections.pgsql.port' => $this->db['DB_PORT'],
-            'database.connections.pgsql.database' => $this->db['DB_DATABASE'],
-            'database.connections.pgsql.username' => $this->db['DB_USERNAME'],
-            'database.connections.pgsql.password' => $this->db['DB_PASSWORD'],
+            'database.default' => $driver,
+            "database.connections.{$driver}.host" => $this->db['DB_HOST'],
+            "database.connections.{$driver}.port" => $this->db['DB_PORT'],
+            "database.connections.{$driver}.database" => $this->db['DB_DATABASE'],
+            "database.connections.{$driver}.username" => $this->db['DB_USERNAME'],
+            "database.connections.{$driver}.password" => $this->db['DB_PASSWORD'],
         ]);
-        DB::purge('pgsql');
+        DB::purge($driver);
 
         try {
-            DB::connection('pgsql')->getPdo();
+            DB::connection($driver)->getPdo();
         } catch (Throwable $e) {
-            $this->markTestSkipped('PostgreSQL no disponible: '.$e->getMessage());
+            $this->markTestSkipped("Base {$driver} no disponible: ".$e->getMessage());
         }
 
-        Artisan::call('migrate:fresh', ['--database' => 'pgsql', '--force' => true]);
+        Artisan::call('migrate:fresh', ['--database' => $driver, '--force' => true]);
     }
 
     /**
