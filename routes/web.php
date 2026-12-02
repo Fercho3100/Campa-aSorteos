@@ -2,9 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// La raíz lleva al panel: sin sesión Filament muestra el login; con sesión, el escritorio de la marca.
+// En un dominio propio de campaña, ServeCampaignDomain reescribe "/" a la landing antes de llegar aquí.
+Route::redirect('/', '/admin')->name('home');
 
 require __DIR__.'/campaigns.php';
 

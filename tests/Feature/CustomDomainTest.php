@@ -75,7 +75,7 @@ class CustomDomainTest extends TestCase
 
         $this->get('http://nuevo.tortillas.cr/')->assertOk()->assertSee($c->name);
         $this->get('http://viejo.tortillas.cr/c/'.$c->slug)->assertOk(); // ya no es dominio propio: pasa de largo
-        $this->get('http://viejo.tortillas.cr/')->assertOk()->assertDontSee($c->name);
+        $this->get('http://viejo.tortillas.cr/')->assertRedirect('/admin'); // raíz normal, no la campaña
     }
 
     public function test_tls_ask_endpoint_only_allows_campaign_domains(): void
