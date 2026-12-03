@@ -121,4 +121,45 @@ class LandingDesignerTest extends TestCase
             ->assertOk()
             ->assertSee("addEventListener('submit'", false);
     }
+
+    public function test_columns_section_can_be_built_and_saved_from_the_designer(): void
+    {
+        $this->inPanel();
+        $columns = ['type' => 'columns', 'data' => [
+            'layout' => '1-1', 'position' => 'bottom-right', 'height' => 'md', 'background' => 'color', 'bg_color' => '#1e3a8a',
+            'columns' => [
+                ['elements' => [['type' => 'heading', 'data' => ['text' => 'Hola columnas', 'size' => 'lg', 'level' => 'h2']]]],
+                ['elements' => [['type' => 'button', 'data' => ['label' => 'Participá', 'action' => 'participate', 'style' => 'primary']]]],
+            ],
+        ]];
+
+        Livewire::test(DesignLanding::class, ['record' => $this->campaign->slug])
+            ->fillForm(['content' => [$this->hero('Portada'), $columns]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $saved = collect($this->campaign->fresh()->content)->firstWhere('type', 'columns');
+        $this->assertSame('bottom-right', $saved['data']['position']);
+        $this->assertSame('Hola columnas', $saved['data']['columns'][0]['elements'][0]['data']['text']);
+
+        $this->get(route('campaign.show', $this->campaign))
+            ->assertSee('Hola columnas')
+            ->assertSee('lp-cols-tone-light', false); // fondo azul oscuro → texto claro
+
+        // El diseñador vuelve a abrir con la sección cargada.
+        $this->get("/admin/marca/campanas/{$this->campaign->slug}/disenar")->assertOk()->assertSee('Sección con columnas');
+    }
+
+    public function test_designer_rejects_non_video_links(): void
+    {
+        $this->inPanel();
+        $columns = ['type' => 'columns', 'data' => ['layout' => '1', 'columns' => [
+            ['elements' => [['type' => 'video', 'data' => ['url' => 'https://evil.com/video']]]],
+        ]]];
+
+        Livewire::test(DesignLanding::class, ['record' => $this->campaign->slug])
+            ->fillForm(['content' => [$columns]])
+            ->call('save')
+            ->assertHasFormErrors();
+    }
 }

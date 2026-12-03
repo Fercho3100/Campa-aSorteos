@@ -53,11 +53,27 @@ class DesignLanding extends EditRecord
         return $schema->components([
             Grid::make(['default' => 1, 'xl' => 12])->schema([
                 Group::make([$this->getFormContentComponent()])
-                    // Los campos no son "live": al escribir (con una pausa) se envían los cambios
-                    // pendientes y el render actualiza el borrador de la vista previa.
+                    // Los campos no son "live". Cada medio segundo se compara el estado del formulario en
+                    // el navegador (sirve para cualquier campo, también los anidados en columnas, que
+                    // $wire.$watch no detecta) y, si cambió, se envían los cambios: el render actualiza
+                    // el borrador y la vista previa se recarga.
                     ->extraAttributes([
-                        'x-on:input.debounce.700ms' => '$wire.$commit()',
-                        'x-on:change.debounce.300ms' => '$wire.$commit()',
+                        'x-data' => <<<'JS'
+                            {
+                                timer: null,
+                                last: null,
+                                init() {
+                                    this.last = JSON.stringify(this.$wire.data)
+                                    this.timer = setInterval(() => {
+                                        const now = JSON.stringify(this.$wire.data)
+                                        if (now === this.last) return
+                                        this.last = now
+                                        this.$wire.$commit()
+                                    }, 500)
+                                },
+                                destroy() { clearInterval(this.timer) },
+                            }
+                            JS,
                     ])
                     ->columnSpan(['default' => 1, 'xl' => 5]),
                 View::make('filament.campaigns.landing-designer-preview')

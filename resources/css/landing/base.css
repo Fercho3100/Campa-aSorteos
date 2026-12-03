@@ -186,3 +186,73 @@ fieldset { border: 0; padding: 0; margin: 0; }
 @media (prefers-reduced-motion: reduce) {
     .lp-btn { transition: none; }
 }
+
+/* ── Sección con columnas (bloque "columns") ───────────────────────────────
+ * Variables por sección (ColumnsSection::style): --cols-template, --cols-justify (vertical),
+ * --cols-align (horizontal), --cols-text-align, --cols-min-height, --cols-padding, --cols-gap,
+ * --cols-bg, --cols-overlay. En celular las columnas se apilan. */
+.lp { overflow-x: clip; }
+/* Las plantillas angostan el contenido (p. ej. 680px): la sección se "sale" de ese ancho centrada.
+   !important a propósito: es el contrato del bloque y las plantillas limitan el ancho con sus propios selectores. */
+.lp-cols-boxed {
+    width: min(1120px, 100vw - 40px) !important; max-width: none !important;
+    margin-left: calc(50% - min(560px, 50vw - 20px)) !important; margin-right: 0 !important;
+}
+.lp-cols-full { width: 100vw !important; max-width: none !important; margin-left: calc(50% - 50vw) !important; margin-right: 0 !important; }
+.lp-cols {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: var(--cols-justify, center);
+    min-height: var(--cols-min-height, auto);
+    padding: var(--cols-padding, 48px) 0;
+    text-align: var(--cols-text-align, left);
+    background: var(--cols-bg, transparent);
+}
+.lp-cols-boxed.lp-cols-has-bg { border-radius: var(--lp-radius); padding-left: 0; padding-right: 0; }
+.lp-cols-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.lp-cols-bg + .lp-cols-inner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / var(--cols-overlay, .4)); }
+.lp-cols-inner { width: 100%; }
+.lp-cols-has-bg .lp-cols-inner, .lp-cols-full .lp-cols-inner { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+.lp-cols-grid { display: grid; grid-template-columns: 1fr; gap: var(--cols-gap, 24px); }
+@media (min-width: 768px) {
+    .lp-cols-grid { grid-template-columns: var(--cols-template, 1fr 1fr); }
+}
+.lp-cols-col { display: flex; flex-direction: column; justify-content: var(--cols-justify, center); align-items: var(--cols-align, start); gap: 12px; min-width: 0; }
+.lp-cols-tone-light { color: #fff; --lp-text: #fff; --lp-muted: rgb(255 255 255 / .82); --lp-focus: #fff; }
+.lp-cols-tone-dark { color: #111827; --lp-text: #111827; --lp-muted: #4b5563; --lp-focus: #111827; }
+
+/* Elementos */
+.lp-el { margin: 0; max-width: 100%; }
+.lp-el-align-left { align-self: flex-start; text-align: left; }
+.lp-el-align-center { align-self: center; text-align: center; }
+.lp-el-align-right { align-self: flex-end; text-align: right; }
+.lp-el-heading { font-family: var(--lp-font-heading); font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.lp-el-heading.lp-el-size-sm { font-size: 20px; }
+.lp-el-heading.lp-el-size-md { font-size: clamp(24px, 4vw, 32px); }
+.lp-el-heading.lp-el-size-lg { font-size: clamp(30px, 5.5vw, 44px); }
+.lp-el-heading.lp-el-size-xl { font-size: clamp(36px, 8vw, 64px); }
+.lp-el-text.lp-el-size-sm { font-size: 14px; }
+.lp-el-text.lp-el-size-md { font-size: 16px; }
+.lp-el-text.lp-el-size-lg { font-size: 19px; }
+.lp-el-button { display: flex; }
+.lp-el-button:has(.lp-btn-block) { align-self: stretch; }
+.lp-cols .lp-btn.lp-btn-outline { background: transparent; color: currentColor; box-shadow: inset 0 0 0 2px currentColor; }
+.lp-el-image { width: 100%; height: auto; }
+.lp-el-rounded { border-radius: var(--lp-radius); }
+.lp-el-video { width: 100%; align-self: stretch; aspect-ratio: 16 / 9; border-radius: var(--lp-radius); overflow: hidden; background: #000; }
+.lp-el-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+.lp-el-icon { line-height: 1; }
+.lp-el-icon.lp-el-size-sm { font-size: 28px; }
+.lp-el-icon.lp-el-size-md { font-size: 44px; }
+.lp-el-icon.lp-el-size-lg { font-size: 64px; }
+.lp-el-spacer { width: 100%; }
+.lp-el-spacer.lp-el-size-sm { height: 8px; }
+.lp-el-spacer.lp-el-size-md { height: 24px; }
+.lp-el-spacer.lp-el-size-lg { height: 56px; }
+
+/* Ocultar según pantalla */
+@media (max-width: 767px) { .lp-hide-mobile { display: none !important; } }
+@media (min-width: 768px) { .lp-hide-desktop { display: none !important; } }
+
+@media (prefers-reduced-motion: no-preference) {
+    .lp-cols .lp-btn { transition: transform .15s ease, filter .15s ease; }
+}

@@ -205,7 +205,14 @@ a escala). Cada render de Livewire guarda el estado sin guardar en caché (`App\
 campaña) y la vista previa lo superpone en memoria (`?borrador=1&embed=1`). Lo público cambia solo al guardar.
 En `embed` la landing no envía formularios ni navega. Imágenes de la landing: siempre `App\Landing\Media::url()` (acepta
 rutas del disco `public` y URLs temporales de subidas sin guardar). Al crear la campaña se usa la pestaña Diseño clásica.
-Próximos pasos: clic en la vista previa para editar el bloque, estilos por bloque, secciones con columnas y bloques nuevos.
+La vista previa se actualiza porque el formulario compara su estado cada 500 ms en el navegador y hace `$wire.$commit()`
+si cambió (`$wire.$watch` no detecta cambios anidados del Builder y los selects/botones de Filament no disparan `change`).
+**Sección con columnas** (bloque `columns`): fila de 1 a 4 columnas con elementos (título, texto, botón, imagen, video,
+emoji, espacio), grilla de 9 posiciones, fondo color/imagen con oscurecido, alto, ancho (centrado o borde a borde),
+ocultar por pantalla. `App\Landing\ColumnsSection` valida todo (listas cerradas; botones solo `#participar`, bases o
+http(s); video solo YouTube/Vimeo armando la URL desde el id) y la vista `libre/blocks/columns` la comparten las 4
+plantillas. Estilos en `base.css` (`.lp-cols*`, `.lp-el*`): requiere `npm run build`.
+Próximos pasos: clic en la vista previa para editar el bloque, estilos por bloque y bloques nuevos (galería, logos, redes).
 
 Gotchas de Filament v5 aprendidos:
 - Vistas propias dentro del panel: el panel no compila utilidades de Tailwind nuevas; usar CSS propio en la vista.

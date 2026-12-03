@@ -72,13 +72,23 @@ final class LandingDraft
             }
         }
 
-        foreach ($draft['content'] ?? [] as $i => $block) {
-            if (is_array($block['data'] ?? null) && array_key_exists('image', $block['data'])) {
-                $draft['content'][$i]['data']['image'] = self::image($block['data']['image']);
-            }
+        // Imágenes de las secciones, a cualquier profundidad (columnas → elementos).
+        if (is_array($draft['content'] ?? null)) {
+            $draft['content'] = self::images($draft['content']);
         }
 
         return $draft;
+    }
+
+    private const IMAGE_KEYS = ['image', 'bg_image'];
+
+    private static function images(array $value): array
+    {
+        foreach ($value as $key => $v) {
+            $value[$key] = in_array($key, self::IMAGE_KEYS, true) ? self::image($v) : (is_array($v) ? self::images($v) : $v);
+        }
+
+        return $value;
     }
 
     private static function lists(mixed $value): mixed

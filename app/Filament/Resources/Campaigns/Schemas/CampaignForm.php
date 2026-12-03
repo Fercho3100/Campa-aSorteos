@@ -6,6 +6,7 @@ use App\Enums\ActivationMethod;
 use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
 use App\Filament\Resources\Campaigns\CampaignResource;
+use App\Landing\ColumnsSection;
 use App\Landing\Template;
 use App\Landing\TemplateRegistry;
 use App\Landing\Theme;
@@ -32,6 +33,7 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
@@ -435,11 +437,153 @@ class CampaignForm
                 TextInput::make('alt')->label('Descripción (para lectores de pantalla)')->maxLength(150),
                 TextInput::make('caption')->label('Pie de foto')->maxLength(150),
             ]),
+            self::columnsBlock(),
             Block::make('faq')->label('Preguntas frecuentes')->icon('heroicon-o-question-mark-circle')->schema([
                 TextInput::make('title')->label('Título')->default('Preguntas frecuentes'),
                 Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
             ]),
         ];
+    }
+
+    /**
+     * Sección con columnas: el bloque "tipo Elementor". Fila de 1 a 4 columnas con elementos,
+     * fondo (color o imagen), grilla de 9 posiciones, alto, ancho y espaciado.
+     * La validación de lo guardado está en App\Landing\ColumnsSection (la vista solo usa listas cerradas).
+     */
+    private static function columnsBlock(): Block
+    {
+        $hide = fn () => Select::make('hide_on')->label('Mostrar en')->placeholder('Todas las pantallas')
+            ->options(['mobile' => 'Solo computadora y tablet', 'desktop' => 'Solo celular']);
+        $common = fn () => [
+            Select::make('align')->label('Alineación')->placeholder('Como la sección')
+                ->options(['left' => 'Izquierda', 'center' => 'Centro', 'right' => 'Derecha']),
+            $hide(),
+        ];
+
+        $elements = Builder::make('elements')
+            ->label('Elementos')
+            ->addActionLabel('Agregar elemento')
+            ->collapsible()
+            ->blockNumbers(false)
+            ->blockPickerColumns(2)
+            ->blocks([
+                Block::make('heading')->label('Título')->icon('heroicon-o-h1')->columns(2)->schema([
+                    TextInput::make('text')->label('Texto')->required()->maxLength(120)->columnSpanFull(),
+                    Select::make('size')->label('Tamaño')->default('md')->selectablePlaceholder(false)
+                        ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande', 'xl' => 'Enorme']),
+                    Select::make('level')->label('Nivel (accesibilidad)')->default('h2')->selectablePlaceholder(false)
+                        ->options(['h2' => 'Título de sección', 'h3' => 'Subtítulo']),
+                    ...$common(),
+                ]),
+                Block::make('text')->label('Texto')->icon('heroicon-o-bars-3-bottom-left')->columns(2)->schema([
+                    Textarea::make('body')->label('Texto')->rows(3)->required()->maxLength(1500)->columnSpanFull(),
+                    Select::make('size')->label('Tamaño')->default('md')->selectablePlaceholder(false)
+                        ->options(['sm' => 'Chico', 'md' => 'Normal', 'lg' => 'Grande']),
+                    ...$common(),
+                ]),
+                Block::make('button')->label('Botón')->icon('heroicon-o-cursor-arrow-rays')->columns(2)->schema([
+                    TextInput::make('label')->label('Texto del botón')->required()->maxLength(40),
+                    Select::make('action')->label('Al tocarlo')->default('participate')->selectablePlaceholder(false)->live()
+                        ->options(['participate' => 'Ir al formulario para participar', 'terms' => 'Abrir las bases', 'url' => 'Abrir un enlace']),
+                    TextInput::make('url')->label('Enlace')->url()->placeholder('https://…')->maxLength(500)
+                        ->visible(fn (Get $get) => $get('action') === 'url')
+                        ->required(fn (Get $get) => $get('action') === 'url')
+                        ->rule('regex:#^https?://#i')
+                        ->columnSpanFull(),
+                    Select::make('style')->label('Estilo')->default('primary')->selectablePlaceholder(false)
+                        ->options(['primary' => 'Color principal', 'secondary' => 'Color secundario', 'outline' => 'Solo borde']),
+                    Toggle::make('full_width')->label('Ancho completo')->inline(false),
+                    ...$common(),
+                ]),
+                Block::make('image')->label('Imagen')->icon('heroicon-o-photo')->columns(2)->schema([
+                    FileUpload::make('image')->label('Imagen')->image()->disk('public')->directory('content')->maxSize(4096)->required()->columnSpanFull(),
+                    TextInput::make('alt')->label('Descripción (lectores de pantalla)')->maxLength(150),
+                    Toggle::make('rounded')->label('Bordes redondeados')->default(true)->inline(false),
+                    ...$common(),
+                ]),
+                Block::make('video')->label('Video')->icon('heroicon-o-play-circle')->columns(2)->schema([
+                    TextInput::make('url')->label('Enlace de YouTube o Vimeo')->required()->maxLength(300)->columnSpanFull()
+                        ->rule(fn () => function (string $attribute, $value, Closure $fail) {
+                            if (! ColumnsSection::videoEmbed($value)) {
+                                $fail('Pegá el enlace de un video de YouTube o Vimeo.');
+                            }
+                        }),
+                    $hide(),
+                ]),
+                Block::make('icon')->label('Ícono o emoji')->icon('heroicon-o-face-smile')->columns(2)->schema([
+                    TextInput::make('icon')->label('Emoji')->placeholder('🎁')->required()->maxLength(4),
+                    Select::make('size')->label('Tamaño')->default('md')->selectablePlaceholder(false)
+                        ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
+                    ...$common(),
+                ]),
+                Block::make('spacer')->label('Espacio')->icon('heroicon-o-arrows-up-down')->columns(2)->schema([
+                    Select::make('size')->label('Alto')->default('md')->selectablePlaceholder(false)
+                        ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
+                    $hide(),
+                ]),
+            ]);
+
+        return Block::make('columns')
+            ->label('Sección con columnas')
+            ->icon('heroicon-o-view-columns')
+            ->schema([
+                Select::make('layout')->label('Columnas')->default('1-1')->selectablePlaceholder(false)->live()
+                    ->options([
+                        '1' => '1 columna',
+                        '1-1' => '2 columnas iguales',
+                        '2-1' => '2 columnas (ancha + angosta)',
+                        '1-2' => '2 columnas (angosta + ancha)',
+                        '1-1-1' => '3 columnas iguales',
+                        '1-2-1' => '3 columnas (centro ancho)',
+                        '1-1-1-1' => '4 columnas iguales',
+                    ]),
+                ToggleButtons::make('position')
+                    ->label('Posición del contenido')
+                    ->helperText('Dónde se ubica el contenido dentro de la sección. Para mover hacia arriba o abajo, la sección necesita un alto mayor que «Automático».')
+                    ->default('center')
+                    ->columns(3)
+                    // Filament llena la grilla columna por columna: este orden se ve como un 3×3 normal.
+                    ->options([
+                        'top-left' => '↖ Arriba izq.', 'center-left' => '← Izquierda', 'bottom-left' => '↙ Abajo izq.',
+                        'top-center' => '↑ Arriba', 'center' => '• Centro', 'bottom-center' => '↓ Abajo',
+                        'top-right' => '↗ Arriba der.', 'center-right' => '→ Derecha', 'bottom-right' => '↘ Abajo der.',
+                    ]),
+                Repeater::make('columns')
+                    ->label('Contenido de cada columna')
+                    ->helperText('Si hay más columnas acá que en la distribución elegida, las de más no se muestran. En celular se apilan.')
+                    ->schema([$elements])
+                    ->addActionLabel('Agregar columna')
+                    ->defaultItems(2)
+                    ->maxItems(4)
+                    ->collapsible()
+                    ->reorderable(),
+                Section::make('Fondo y tamaño')
+                    ->collapsible()
+                    ->collapsed()
+                    ->columns(2)
+                    ->schema([
+                        Select::make('background')->label('Fondo')->default('none')->selectablePlaceholder(false)->live()
+                            ->options(['none' => 'Sin fondo', 'color' => 'Color', 'image' => 'Imagen']),
+                        ColorPicker::make('bg_color')->label('Color de fondo')
+                            ->visible(fn (Get $get) => $get('background') === 'color'),
+                        FileUpload::make('bg_image')->label('Imagen de fondo')->image()->disk('public')->directory('content')->maxSize(4096)
+                            ->visible(fn (Get $get) => $get('background') === 'image')
+                            ->columnSpanFull(),
+                        TextInput::make('overlay')->label('Oscurecer la imagen (%)')->numeric()->integer()->minValue(0)->maxValue(85)->default(40)
+                            ->helperText('Para que el texto se lea sobre la foto.')
+                            ->visible(fn (Get $get) => $get('background') === 'image'),
+                        Select::make('text_tone')->label('Color del texto')->default('auto')->selectablePlaceholder(false)
+                            ->options(['auto' => 'Automático (según el fondo)', 'light' => 'Claro', 'dark' => 'Oscuro']),
+                        Select::make('height')->label('Alto')->default('auto')->selectablePlaceholder(false)
+                            ->options(['auto' => 'Automático (según el contenido)', 'sm' => 'Bajo', 'md' => 'Mediano (60 % de la pantalla)', 'lg' => 'Alto (casi toda la pantalla)']),
+                        Select::make('width')->label('Ancho')->default('container')->selectablePlaceholder(false)
+                            ->options(['container' => 'Centrado', 'full' => 'De borde a borde']),
+                        Select::make('padding')->label('Espacio arriba y abajo')->default('md')->selectablePlaceholder(false)
+                            ->options(['none' => 'Ninguno', 'sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
+                        Select::make('gap')->label('Espacio entre columnas')->default('md')->selectablePlaceholder(false)
+                            ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
+                    ]),
+            ]);
     }
 
     /** Campos de cada bloque (los que no trae un contenido de ejemplo se agregan vacíos). */
@@ -452,6 +596,7 @@ class CampaignForm
         'text' => ['title', 'body'],
         'image' => ['image', 'alt', 'caption'],
         'faq' => ['title'],
+        'columns' => ['layout', 'position', 'columns', 'background', 'bg_color', 'bg_image', 'overlay', 'text_tone', 'height', 'width', 'padding', 'gap'],
     ];
 
     /**
