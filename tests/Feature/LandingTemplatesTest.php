@@ -204,8 +204,12 @@ class LandingTemplatesTest extends TestCase
             ->assertHasNoFormErrors();
 
         $c->refresh();
-        // El Builder agrega como null los campos vacíos: se comparan sin ellos.
-        $clean = fn (array $blocks) => array_map(fn ($b) => ['type' => $b['type'], 'data' => array_filter($b['data'] ?? [], fn ($v) => $v !== null)], $blocks);
+        // El Builder agrega como null los campos vacíos y «Ocultar» como false: se comparan sin ellos.
+        $clean = fn (array $blocks) => array_map(fn ($b) => ['type' => $b['type'], 'data' => array_filter(
+            $b['data'] ?? [],
+            fn ($v, $k) => $v !== null && ! ($k === 'hidden' && $v === false),
+            ARRAY_FILTER_USE_BOTH,
+        )], $blocks);
         $this->assertSame($clean(TemplateRegistry::sampleContent('libre', $c->name, $c->brand->name)), $clean($c->content));
         $this->assertNull($c->branding['primary_color'] ?? null);
         $this->assertSame('branding/logo.png', $c->branding['logo']); // las imágenes no se tocan

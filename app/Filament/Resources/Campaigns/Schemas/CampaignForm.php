@@ -7,6 +7,7 @@ use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
 use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Landing\ColumnsSection;
+use App\Landing\PageBlocks;
 use App\Landing\Template;
 use App\Landing\TemplateRegistry;
 use App\Landing\Theme;
@@ -376,10 +377,12 @@ class CampaignForm
                 ->helperText('Arrastrá para ordenar. Si no agregás «Formulario», va después de la portada; las preguntas frecuentes van al final.')
                 ->addActionLabel('Agregar sección')
                 ->collapsible()
+                ->cloneable()
                 ->blockNumbers(false)
                 ->blocks(self::blocks()),
             Repeater::make('faq')
                 ->label('Preguntas frecuentes')
+                ->extraAttributes(['data-lpd-field' => 'faq']) // destino del clic en la vista previa del diseñador
                 ->schema([
                     TextInput::make('question')->label('Pregunta')->required(),
                     Textarea::make('answer')->label('Respuesta')->rows(2)->required(),
@@ -399,15 +402,17 @@ class CampaignForm
     {
         $image = fn (string $name, string $label) => FileUpload::make($name)->label($label)->image()->disk('public')->directory('content')->maxSize(4096);
 
-        return [
+        $blocks = [
             Block::make('hero')->label('Portada')->icon('heroicon-o-photo')->schema([
                 TextInput::make('title')->label('Título')->required()->maxLength(90),
                 Textarea::make('subtitle')->label('Subtítulo')->rows(2)->maxLength(200),
                 $image('image', 'Imagen (opcional)'),
+                self::hideToggle(),
             ]),
             Block::make('countdown')->label('Cuenta regresiva')->icon('heroicon-o-clock')->schema([
                 TextInput::make('title')->label('Texto')->default('La promoción termina en')->maxLength(80),
                 Select::make('target')->label('Cuenta hasta')->options(['end' => 'El cierre de la campaña', 'draw' => 'La fecha del sorteo'])->default('end'),
+                self::hideToggle(),
             ]),
             Block::make('how_it_works')->label('Cómo participar')->icon('heroicon-o-list-bullet')->schema([
                 TextInput::make('title')->label('Título')->default('¿Cómo participar?'),
@@ -416,6 +421,7 @@ class CampaignForm
                     ->simple(TextInput::make('text')->required()->maxLength(120))
                     ->addActionLabel('Agregar paso')
                     ->minItems(1),
+                self::hideToggle(),
             ]),
             Block::make('participate')->label('Formulario para participar')->icon('heroicon-o-pencil-square')->schema([
                 Placeholder::make('participate_info')->hiddenLabel()->content('Acá va el registro y el campo para el código o la factura. No necesita configuración.'),
@@ -423,26 +429,35 @@ class CampaignForm
             Block::make('prizes')->label('Premios')->icon('heroicon-o-gift')->schema([
                 TextInput::make('title')->label('Título')->default('Premios'),
                 Textarea::make('text')->label('Texto')->rows(2),
+                self::hideToggle(),
             ]),
             Block::make('cta')->label('Llamado a la acción')->icon('heroicon-o-cursor-arrow-rays')->schema([
                 TextInput::make('text')->label('Texto')->required()->maxLength(120),
                 TextInput::make('button_label')->label('Botón')->default('Participá ya')->maxLength(30),
+                self::hideToggle(),
             ]),
             Block::make('text')->label('Texto')->icon('heroicon-o-bars-3-bottom-left')->schema([
                 TextInput::make('title')->label('Título')->maxLength(90),
                 Textarea::make('body')->label('Texto')->rows(4)->required(),
+                self::hideToggle(),
             ]),
             Block::make('image')->label('Imagen')->icon('heroicon-o-photo')->schema([
                 $image('image', 'Imagen')->required(),
                 TextInput::make('alt')->label('Descripción (para lectores de pantalla)')->maxLength(150),
                 TextInput::make('caption')->label('Pie de foto')->maxLength(150),
+                self::hideToggle(),
             ]),
             self::columnsBlock(),
             Block::make('faq')->label('Preguntas frecuentes')->icon('heroicon-o-question-mark-circle')->schema([
                 TextInput::make('title')->label('Título')->default('Preguntas frecuentes'),
                 Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
+                self::hideToggle(),
             ]),
         ];
+
+        // Etiqueta en el formulario: «Portada (oculta)» si la sección está oculta.
+        return array_map(fn (Block $block) => $block->label(fn (?array $state) => (PageBlocks::LABELS[$block->getName()] ?? $block->getName())
+            .(($state['hidden'] ?? false) ? ' (oculta)' : '')), $blocks);
     }
 
     /**
@@ -464,6 +479,7 @@ class CampaignForm
             ->label('Elementos')
             ->addActionLabel('Agregar elemento')
             ->collapsible()
+            ->cloneable()
             ->blockNumbers(false)
             ->blockPickerColumns(2)
             ->blocks([
@@ -556,6 +572,7 @@ class CampaignForm
                     ->defaultItems(2)
                     ->maxItems(4)
                     ->collapsible()
+                    ->cloneable()
                     ->reorderable(),
                 Section::make('Fondo y tamaño')
                     ->collapsible()
@@ -583,7 +600,16 @@ class CampaignForm
                         Select::make('gap')->label('Espacio entre columnas')->default('md')->selectablePlaceholder(false)
                             ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
                     ]),
+                self::hideToggle(),
             ]);
+    }
+
+    /** «Ocultar sin borrar»: PageBlocks no muestra la sección (el formulario para participar no se puede ocultar). */
+    private static function hideToggle(): Toggle
+    {
+        return Toggle::make('hidden')
+            ->label('Ocultar esta sección')
+            ->helperText('No se muestra en la landing, pero queda guardada para usarla después.');
     }
 
     /** Campos de cada bloque (los que no trae un contenido de ejemplo se agregan vacíos). */
@@ -606,7 +632,7 @@ class CampaignForm
     private static function withBlockFields(array $content): array
     {
         return array_map(function (array $block) {
-            $defaults = array_fill_keys(self::BLOCK_FIELDS[$block['type']] ?? [], null);
+            $defaults = array_fill_keys([...self::BLOCK_FIELDS[$block['type']] ?? [], ...($block['type'] === 'participate' ? [] : ['hidden'])], null);
             $block['data'] = [...$defaults, ...($block['data'] ?? [])];
 
             return $block;

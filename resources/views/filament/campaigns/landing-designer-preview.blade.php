@@ -38,7 +38,33 @@
             }
             next.src = this.src()
         },
+        hint: '',
+        // Clic en una sección de la vista previa → abrir esa sección del formulario.
+        select({ index, blockType }) {
+            this.hint = ''
+            let target = null
+            if (index !== null) {
+                const key = Object.keys(this.$wire.data?.content ?? {})[index]
+                target = key && document.querySelector(`[x-sortable-item='${CSS.escape(key)}']`)
+                if (target && window.Alpine?.$data(target)?.isCollapsed) Alpine.$data(target).isCollapsed = false
+            } else if (blockType === 'faq') {
+                target = document.querySelector('[data-lpd-field=faq]')
+            } else {
+                this.hint = blockType === 'participate'
+                    ? 'El formulario para participar se agrega solo y siempre está. Podés moverlo agregando la sección «Formulario para participar».'
+                    : ''
+            }
+            if (!target) return
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            target.classList.remove('lpd-flash')
+            void target.offsetWidth
+            target.classList.add('lpd-flash')
+            setTimeout(() => target.classList.remove('lpd-flash'), 1800)
+        },
         init() {
+            window.addEventListener('message', (e) => {
+                if (e.origin === location.origin && e.data?.type === 'lp-designer-select') this.select(e.data)
+            })
             new ResizeObserver(([e]) => { this.stageW = e.contentRect.width; this.stageH = e.contentRect.height }).observe(this.$refs.stage)
             this.frame(0).src = this.src()
             this.$watch('screen', () => this.reload())
@@ -61,7 +87,12 @@
         .lpd-stage { height: calc(100vh - 13rem); min-height: 520px; overflow: hidden; border: 1px solid rgb(229 231 235); border-radius: .85rem; background: rgb(243 244 246); }
         .lpd-viewport { position: relative; transform-origin: top left; transition: width .25s ease, transform .25s ease, margin .25s ease; box-shadow: 0 0 0 1px rgb(0 0 0 / .06); }
         .lpd-viewport iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+        .lpd-hint { margin: -.25rem 0 .75rem; padding: .5rem .75rem; border-radius: .5rem; background: rgb(254 243 199); color: rgb(120 53 15); font-size: .8125rem; }
+        .lpd-tip { margin: 0 0 .75rem; font-size: .8125rem; color: rgb(107 114 128); }
+        @keyframes lpd-flash { 0%, 60% { box-shadow: 0 0 0 3px #f59e0b; } 100% { box-shadow: 0 0 0 3px transparent; } }
+        .lpd-flash { animation: lpd-flash 1.8s ease-out; border-radius: .75rem; scroll-margin-top: 6rem; }
         .dark .lpd-muted { color: rgb(156 163 175); }
+        .dark .lpd-tip { color: rgb(156 163 175); }
         .dark .lpd-select { background: rgb(255 255 255 / .05); border-color: rgb(255 255 255 / .1); color: #fff; }
         .dark .lpd-devices { background: rgb(255 255 255 / .05); }
         .dark .lpd-devices button { color: rgb(156 163 175); }
@@ -89,6 +120,9 @@
 
         <span class="lpd-muted" x-text="(loading ? 'Actualizando…' : 'Sin publicar') + (scale < 1 ? ` · ${Math.round(scale * 100)} %` : '')">Sin publicar</span>
     </div>
+
+    <p class="lpd-tip">Tocá una sección de la vista previa para editarla.</p>
+    <p class="lpd-hint" x-show="hint" x-text="hint" x-cloak role="status"></p>
 
     <div class="lpd-stage" x-ref="stage">
         <div class="lpd-viewport" :style="viewportStyle">

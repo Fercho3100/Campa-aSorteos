@@ -212,7 +212,12 @@ emoji, espacio), grilla de 9 posiciones, fondo color/imagen con oscurecido, alto
 ocultar por pantalla. `App\Landing\ColumnsSection` valida todo (listas cerradas; botones solo `#participar`, bases o
 http(s); video solo YouTube/Vimeo armando la URL desde el id) y la vista `libre/blocks/columns` la comparten las 4
 plantillas. Estilos en `base.css` (`.lp-cols*`, `.lp-el*`): requiere `npm run build`.
-Próximos pasos: clic en la vista previa para editar el bloque, estilos por bloque y bloques nuevos (galería, logos, redes).
+**Clic para editar:** en `embed`, `show.blade.php` pone antes de cada bloque un `<template data-lp-block="{índice en content}">`
+(vacío si el bloque se agrega solo: formulario/FAQ); `partials/head` resalta al pasar el mouse y al tocar envía
+`postMessage({type:'lp-designer-select', index})` al panel, que abre y resalta el ítem del Builder (`[x-sortable-item]`).
+`PageBlocks` guarda `source` (índice) y omite bloques con `hidden` (toggle «Ocultar esta sección»; el formulario no se oculta).
+Secciones, columnas y elementos se pueden duplicar (`cloneable()`).
+Próximos pasos: estilos por bloque y bloques nuevos (galería, logos, redes).
 
 Gotchas de Filament v5 aprendidos:
 - Vistas propias dentro del panel: el panel no compila utilidades de Tailwind nuevas; usar CSS propio en la vista.

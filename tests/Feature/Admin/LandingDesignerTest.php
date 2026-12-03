@@ -162,4 +162,45 @@ class LandingDesignerTest extends TestCase
             ->call('save')
             ->assertHasFormErrors();
     }
+
+    public function test_embedded_preview_marks_each_section_with_its_form_position(): void
+    {
+        $this->campaign->update(['content' => [
+            ['type' => 'hero', 'data' => ['title' => 'Portada']],
+            ['type' => 'cta', 'data' => ['text' => 'Llamado']],
+        ], 'faq' => [['question' => 'Q', 'answer' => 'A']]]);
+        $preview = route('landing.campaign-preview', [$this->campaign, 'inicio']);
+
+        $this->actingAs($this->user)->get($preview.'?embed=1')
+            ->assertSeeInOrder([
+                'data-lp-block="0" data-lp-type="hero"',
+                'data-lp-block="" data-lp-type="participate"', // lo agrega PageBlocks: no tiene sección propia
+                'data-lp-block="1" data-lp-type="cta"',
+                'data-lp-block="" data-lp-type="faq"',
+            ], false);
+
+        // Fuera del diseñador no hay marcas.
+        $this->actingAs($this->user)->get($preview)->assertDontSee('data-lp-block', false);
+        $this->get(route('campaign.show', $this->campaign))->assertDontSee('data-lp-block', false);
+    }
+
+    public function test_hidden_sections_are_kept_but_not_shown(): void
+    {
+        $this->campaign->update(['content' => [
+            ['type' => 'hero', 'data' => ['title' => 'Visible']],
+            ['type' => 'text', 'data' => ['title' => 'Sección oculta', 'body' => 'x', 'hidden' => true]],
+            ['type' => 'participate', 'data' => ['hidden' => true]], // el formulario no se puede ocultar
+        ]]);
+
+        $this->get(route('campaign.show', $this->campaign))
+            ->assertSee('Visible')
+            ->assertDontSee('Sección oculta')
+            ->assertSee('id="participar"', false);
+
+        $this->actingAs($this->user)
+            ->get(route('landing.campaign-preview', [$this->campaign, 'inicio']).'?embed=1')
+            ->assertSee('data-lp-block="0" data-lp-type="hero"', false)
+            ->assertSee('data-lp-block="2" data-lp-type="participate"', false) // índice original, saltando la oculta
+            ->assertDontSee('data-lp-type="text"', false);
+    }
 }
