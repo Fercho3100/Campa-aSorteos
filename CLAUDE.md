@@ -235,6 +235,21 @@ enlaces solo http(s) (`www.x.com` → https), WhatsApp acepta un número (8 díg
 Los logos no usan `loading="lazy"`: sin ancho propio (SVG), el navegador no llegaba a cargarlos en celular.
 Próximos pasos posibles: clic en la vista previa para editar un elemento suelto de columnas, ventana ampliada de la galería.
 
+**Marcas y usuarios (panel).** Ya no hace falta la consola salvo para el primer super admin (`promos:admin`).
+- Rol por marca en `brand_user.role` (`App\Enums\BrandRole`): `admin` (edita la marca y sus usuarios) o `member`
+  (campañas, facturas, premios, reportes). La migración dejó como `admin` a los usuarios que ya existían; `promos:admin
+  --brand-user` también crea admin. `User::brandRole()` / `User::canManageBrand()` (super admin siempre puede).
+- Selector de marcas: «Nueva marca» (`App\Filament\Tenancy\RegisterBrand`, solo super admin; un super admin sin marcas
+  llega ahí) y «Datos de la marca» (`EditBrandProfile`: nombre, razón social, logo; el slug no cambia). `BrandPolicy`.
+  «Mi perfil» (`->profile()`): nombre, correo, contraseña propios. Contraseñas: mínimo 10 (`Password::defaults`).
+- `BrandUserResource` (`usuarios`, solo admins): agregar (correo existente → solo se le da acceso; nuevo → nombre y
+  contraseña), editar rol, quitar de la marca (nunca se borra la cuenta). Nombre/contraseña de otro usuario solo si su
+  cuenta es únicamente de esta marca (`UpdateBrandUser::canEditAccount`). Siempre queda al menos un administrador.
+- Actions en `app/Actions/Brands` (`CreateBrand`, `UpdateBrand`, `AddBrandUser`, `UpdateBrandUser`, `RemoveBrandUser`);
+  autorizan con la policy y bloquean la fila de la marca. Tests: `tests/Feature/Admin/BrandUsersTest.php`.
+- `BrandUserResource` tiene `$isScopedToTenant = false` y filtra a mano: el scope de Filament sobre `User` sería GLOBAL
+  en las requests del panel (no encontraría cuentas de otras marcas por correo) y adjuntaría todo usuario creado.
+
 Gotchas de Filament v5 aprendidos:
 - Vistas propias dentro del panel: el panel no compila utilidades de Tailwind nuevas; usar CSS propio en la vista.
 - En una página de Livewire, para reaccionar a cada cambio usar el hook `rendering()`; en `dehydrate()` los eventos

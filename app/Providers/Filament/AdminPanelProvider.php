@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Tenancy\EditBrandProfile;
+use App\Filament\Tenancy\RegisterBrand;
 use App\Models\Brand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -30,6 +32,11 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('Promos')
             ->tenant(Brand::class, slugAttribute: 'slug')
+            // Selector de marcas: «Nueva marca» (super admin) y «Datos de la marca» (admin de la marca).
+            ->tenantRegistration(RegisterBrand::class)
+            ->tenantProfile(EditBrandProfile::class)
+            // «Mi perfil»: nombre, correo y contraseña propios.
+            ->profile(isSimple: false)
             ->colors([
                 'primary' => Color::Orange,
             ])

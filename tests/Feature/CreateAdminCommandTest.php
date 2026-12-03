@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\BrandRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -34,6 +35,9 @@ class CreateAdminCommandTest extends TestCase
         $this->artisan('promos:admin', ['--email' => 'b@x.cr', '--name' => 'B', '--brand' => 'Marca B', '--brand-user' => true])
             ->expectsQuestion('Contraseña (mínimo 10 caracteres)', 'clave-suficiente')
             ->assertSuccessful();
-        $this->assertFalse(User::where('email', 'b@x.cr')->first()->is_super_admin);
+        $user = User::where('email', 'b@x.cr')->first();
+        $this->assertFalse($user->is_super_admin);
+        // El primer usuario de la marca la administra (puede agregar a los demás desde el panel).
+        $this->assertSame(BrandRole::Admin, $user->brandRole($user->brands()->first()->id));
     }
 }

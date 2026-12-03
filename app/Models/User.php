@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BrandRole;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasTenants;
 use Filament\Panel;
@@ -31,7 +32,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
 
     public function brands(): BelongsToMany
     {
-        return $this->belongsToMany(Brand::class);
+        return $this->belongsToMany(Brand::class)->withPivot('role')->withTimestamps();
     }
 
     public function canAccessPanel(Panel $panel): bool
@@ -57,5 +58,23 @@ class User extends Authenticatable implements FilamentUser, HasTenants
         }
 
         return $this->is_super_admin || $this->brands()->whereKey($brandId)->exists();
+    }
+
+    /** Rol en la marca (null si no pertenece). El super admin no necesita pertenecer. */
+    public function brandRole(int|string|null $brandId): ?BrandRole
+    {
+        if ($brandId === null) {
+            return null;
+        }
+
+        $role = $this->brands()->whereKey($brandId)->value('brand_user.role');
+
+        return $role === null ? null : BrandRole::tryFrom($role);
+    }
+
+    /** Puede editar la marca y administrar sus usuarios. */
+    public function canManageBrand(int|string|null $brandId): bool
+    {
+        return $brandId !== null && ($this->is_super_admin || $this->brandRole($brandId) === BrandRole::Admin);
     }
 }

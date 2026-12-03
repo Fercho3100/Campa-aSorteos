@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\BrandRole;
 use App\Models\Brand;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -55,7 +56,7 @@ class CreateAdmin extends Command
             $user = User::firstOrNew(['email' => $email]);
             $created = ! $user->exists;
             $user->fill(['name' => $name, 'password' => $password, 'is_super_admin' => ! $this->option('brand-user')])->save();
-            $user->brands()->syncWithoutDetaching([$brand->id]);
+            $user->brands()->syncWithoutDetaching([$brand->id => ['role' => BrandRole::Admin->value]]);
 
             return [$user, $brand, $created];
         });
