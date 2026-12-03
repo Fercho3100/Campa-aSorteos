@@ -40,4 +40,5 @@ return [
         ['type' => 'faq', 'data' => ['title' => 'Preguntas frecuentes']],
     ],
     'game' => 'raspadita',
+    'sectionClass' => 'fr-wide',
 ];

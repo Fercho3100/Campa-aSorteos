@@ -163,6 +163,29 @@ class LandingDesignerTest extends TestCase
             ->assertHasFormErrors();
     }
 
+    public function test_logos_and_social_blocks_can_be_saved_and_bad_links_are_rejected(): void
+    {
+        $this->inPanel();
+        $logos = ['type' => 'logos', 'data' => ['title' => 'Encontranos en', 'items' => [['name' => 'Súper Uno', 'url' => 'www.super.example']]]];
+        $social = ['type' => 'social', 'data' => ['title' => 'Seguinos', 'links' => [['network' => 'whatsapp', 'url' => '8888 7777']]]];
+
+        Livewire::test(DesignLanding::class, ['record' => $this->campaign->slug])
+            ->fillForm(['content' => [$this->hero('Portada'), $logos, $social]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->get(route('campaign.show', $this->campaign))
+            ->assertSee('Súper Uno')
+            ->assertSee('href="https://www.super.example"', false)
+            ->assertSee('href="https://wa.me/50688887777"', false);
+
+        $bad = ['type' => 'social', 'data' => ['links' => [['network' => 'facebook', 'url' => 'javascript:alert(1)']]]];
+        Livewire::test(DesignLanding::class, ['record' => $this->campaign->slug])
+            ->fillForm(['content' => [$bad]])
+            ->call('save')
+            ->assertHasFormErrors();
+    }
+
     public function test_embedded_preview_marks_each_section_with_its_form_position(): void
     {
         $this->campaign->update(['content' => [

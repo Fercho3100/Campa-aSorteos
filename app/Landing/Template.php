@@ -15,6 +15,8 @@ final class Template
         public readonly array $blocks,
         /** Juego sugerido para la plantilla. */
         public readonly string $game = 'tombola',
+        /** Clases que la plantilla agrega a las secciones de los bloques compartidos (galería, logos, redes). */
+        public readonly string $sectionClass = '',
     ) {}
 
     public function layout(): string
@@ -32,6 +34,14 @@ final class Template
         }
 
         return null;
+    }
+
+    /** Pieza compartida (p. ej. "section-head"): la de la plantilla o la de "libre". */
+    public function partialView(string $name): string
+    {
+        $view = "landing.templates.{$this->key}.partials.{$name}";
+
+        return view()->exists($view) ? $view : "landing.templates.libre.partials.{$name}";
     }
 
     public function stylesheet(): string

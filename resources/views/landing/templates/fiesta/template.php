@@ -40,4 +40,5 @@ return [
         ['type' => 'faq', 'data' => ['title' => 'Preguntas frecuentes']],
     ],
     'game' => 'ruleta',
+    'sectionClass' => 'fi-section fi-wide',
 ];

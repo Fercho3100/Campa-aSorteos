@@ -30,6 +30,9 @@ final class PageBlocks
         'image' => 'Imagen',
         'faq' => 'Preguntas frecuentes',
         'columns' => 'Sección con columnas',
+        'gallery' => 'Galería de fotos',
+        'logos' => 'Logos',
+        'social' => 'Redes sociales',
     ];
 
     public static function for(Campaign $campaign, Template $template): array

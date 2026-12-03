@@ -7,6 +7,7 @@ use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
 use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Landing\ColumnsSection;
+use App\Landing\ExtraBlocks;
 use App\Landing\PageBlocks;
 use App\Landing\Template;
 use App\Landing\TemplateRegistry;
@@ -456,6 +457,65 @@ class CampaignForm
                 self::hideToggle(),
             ]),
             self::columnsBlock(),
+            Block::make('gallery')->label('Galería de fotos')->icon('heroicon-o-squares-2x2')->schema([
+                TextInput::make('title')->label('Título')->maxLength(90),
+                Textarea::make('text')->label('Texto (opcional)')->rows(2)->maxLength(240),
+                Repeater::make('items')->label('Fotos')->addActionLabel('Agregar foto')
+                    ->schema([
+                        $image('image', 'Foto')->required(),
+                        TextInput::make('alt')->label('Qué se ve (para lectores de pantalla)')->maxLength(150),
+                        TextInput::make('caption')->label('Pie de foto (opcional)')->maxLength(120),
+                    ])
+                    ->minItems(1)->maxItems(ExtraBlocks::MAX_ITEMS)->reorderable()->cloneable()->collapsible()
+                    ->itemLabel(fn (array $state) => $state['caption'] ?: ($state['alt'] ?: 'Foto')),
+                Select::make('layout')->label('Cómo se muestran')->default('grid')->selectablePlaceholder(false)->live()
+                    ->options(['grid' => 'Cuadrícula', 'carousel' => 'Carrusel (se desliza de lado)']),
+                Select::make('columns')->label('Columnas en computadora')->default('3')->selectablePlaceholder(false)
+                    ->options(['2' => '2', '3' => '3', '4' => '4'])
+                    ->visible(fn (Get $get) => $get('layout') !== 'carousel'),
+                Select::make('ratio')->label('Forma de las fotos')->default('square')->selectablePlaceholder(false)
+                    ->options(['square' => 'Cuadradas', 'landscape' => 'Horizontales (4:3)', 'portrait' => 'Verticales (3:4)', 'original' => 'Como vienen']),
+                self::styleSection(),
+                self::hideToggle(),
+            ]),
+            Block::make('logos')->label('Logos')->icon('heroicon-o-building-storefront')->schema([
+                TextInput::make('title')->label('Título')->default('Encontranos en')->maxLength(90),
+                Textarea::make('text')->label('Texto (opcional)')->rows(2)->maxLength(240),
+                Repeater::make('items')->label('Logos')->addActionLabel('Agregar logo')
+                    ->helperText('Comercios participantes, aliados o patrocinadores. Si no tenés el logo, se muestra el nombre.')
+                    ->schema([
+                        $image('image', 'Logo (PNG o SVG con fondo transparente)'),
+                        TextInput::make('name')->label('Nombre')->required()->maxLength(80),
+                        TextInput::make('url')->label('Enlace (opcional)')->placeholder('https://…')->maxLength(300)
+                            ->rule(fn () => fn (string $attribute, mixed $value, Closure $fail) => filled($value) && ! ExtraBlocks::url($value)
+                                ? $fail('El enlace debe empezar con https:// (o http://).') : null),
+                    ])
+                    ->columns(2)->minItems(1)->maxItems(ExtraBlocks::MAX_ITEMS)->reorderable()->cloneable()->collapsible()
+                    ->itemLabel(fn (array $state) => $state['name'] ?: 'Logo'),
+                Select::make('size')->label('Tamaño')->default('md')->selectablePlaceholder(false)
+                    ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
+                Toggle::make('grayscale')->label('En gris (se colorean al pasar el mouse)'),
+                self::styleSection(),
+                self::hideToggle(),
+            ]),
+            Block::make('social')->label('Redes sociales')->icon('heroicon-o-share')->schema([
+                TextInput::make('title')->label('Título')->default('Seguinos')->maxLength(90),
+                Textarea::make('text')->label('Texto (opcional)')->rows(2)->maxLength(240),
+                Repeater::make('links')->label('Redes')->addActionLabel('Agregar red')
+                    ->schema([
+                        Select::make('network')->label('Red')->options(ExtraBlocks::NETWORKS)->required(),
+                        TextInput::make('url')->label('Enlace')->required()->maxLength(300)
+                            ->placeholder(fn (Get $get) => $get('network') === 'whatsapp' ? 'Número (8888 8888) o enlace' : 'https://…')
+                            ->rule(fn (Get $get) => fn (string $attribute, mixed $value, Closure $fail) => (($get('network') === 'whatsapp' ? ExtraBlocks::whatsapp($value) : ExtraBlocks::url($value)) === null)
+                                ? $fail('Revisá el enlace: debe empezar con https:// (en WhatsApp también sirve el número).') : null),
+                    ])
+                    ->columns(2)->minItems(1)->maxItems(12)->reorderable()->collapsible()
+                    ->itemLabel(fn (array $state) => ExtraBlocks::NETWORKS[$state['network'] ?? ''] ?? 'Red'),
+                Select::make('style')->label('Estilo')->default('icons')->selectablePlaceholder(false)
+                    ->options(['icons' => 'Solo íconos', 'buttons' => 'Botones con el nombre']),
+                self::styleSection(),
+                self::hideToggle(),
+            ]),
             Block::make('faq')->label('Preguntas frecuentes')->icon('heroicon-o-question-mark-circle')->schema([
                 TextInput::make('title')->label('Título')->default('Preguntas frecuentes'),
                 Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
@@ -674,6 +734,9 @@ class CampaignForm
         'text' => ['title', 'body'],
         'image' => ['image', 'alt', 'caption'],
         'faq' => ['title'],
+        'gallery' => ['title', 'text', 'items', 'layout', 'columns', 'ratio'],
+        'logos' => ['title', 'text', 'items', 'size', 'grayscale'],
+        'social' => ['title', 'text', 'links', 'style'],
         'columns' => ['layout', 'position', 'columns', 'background', 'bg_color', 'bg_image', 'overlay', 'text_tone', 'height', 'width', 'padding', 'gap'],
     ];
 

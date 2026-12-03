@@ -226,7 +226,14 @@ SOLO si hay algo elegido, en un `div.lp-main.lp-styled` (con `lp-main` siguen ap
 Fondo y tono comparten código con columnas (`Concerns\HasSectionBackground`). Con tono forzado, las tarjetas vuelven al
 color de la página (`--lp-text-page`; lista en `base.css`): si una plantilla nueva tiene tarjetas o etiquetas propias,
 agregarlas ahí.
-Próximos pasos: bloques nuevos (galería, logos, redes).
+**Bloques con listas:** `gallery` (fotos con texto alternativo y pie; cuadrícula 2-4 columnas o carrusel con scroll-snap,
+sin JS), `logos` (comercios/aliados; imagen o nombre, enlace opcional, en gris opcional) y `social` (Facebook, Instagram,
+TikTok, YouTube, X, WhatsApp, sitio web; íconos SVG propios en `partials/social-icon`). `App\Landing\ExtraBlocks` valida:
+enlaces solo http(s) (`www.x.com` → https), WhatsApp acepta un número (8 dígitos → +506 → `wa.me`). Vistas compartidas en
+`libre/blocks`; el encabezado sale de `$tpl->partialView('section-head')` (cada plantilla tiene el suyo en
+`templates/{clave}/partials/`) y `$tpl->sectionClass` (clave `sectionClass` en `template.php`) da el ancho de la plantilla.
+Los logos no usan `loading="lazy"`: sin ancho propio (SVG), el navegador no llegaba a cargarlos en celular.
+Próximos pasos posibles: clic en la vista previa para editar un elemento suelto de columnas, ventana ampliada de la galería.
 
 Gotchas de Filament v5 aprendidos:
 - Vistas propias dentro del panel: el panel no compila utilidades de Tailwind nuevas; usar CSS propio en la vista.
