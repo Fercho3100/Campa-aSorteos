@@ -199,7 +199,18 @@ Tenancy y permisos:
 - Al agregar clases de Tailwind o CSS: `npm run build`. Tests: `tests/Feature/LandingTemplatesTest.php` recorre todas las
   pantallas de cada plantilla.
 
+**Diseñador de landing (en curso).** `Pages\DesignLanding` (`/campanas/{slug}/disenar`): formulario de diseño a la
+izquierda (`CampaignForm::landingComponents()`) y vista previa en vivo a la derecha (iframe doble, celular/tablet/computadora
+a escala). Cada render de Livewire guarda el estado sin guardar en caché (`App\Landing\LandingDraft`, por usuario y
+campaña) y la vista previa lo superpone en memoria (`?borrador=1&embed=1`). Lo público cambia solo al guardar.
+En `embed` la landing no envía formularios ni navega. Imágenes de la landing: siempre `App\Landing\Media::url()` (acepta
+rutas del disco `public` y URLs temporales de subidas sin guardar). Al crear la campaña se usa la pestaña Diseño clásica.
+Próximos pasos: clic en la vista previa para editar el bloque, estilos por bloque, secciones con columnas y bloques nuevos.
+
 Gotchas de Filament v5 aprendidos:
+- Vistas propias dentro del panel: el panel no compila utilidades de Tailwind nuevas; usar CSS propio en la vista.
+- En una página de Livewire, para reaccionar a cada cambio usar el hook `rendering()`; en `dehydrate()` los eventos
+  despachados ya no salen.
 - Los closures reciben dependencias **por nombre**: `fn (Builder $query)`, `$record`, `$data`, `$get`… Con otro nombre
   (`$q`, `$r`) Filament no lo reconoce y el contenedor inyecta una instancia vacía.
 - Exportaciones: necesitan `php artisan queue:work` y las notificaciones de base de datos del panel.

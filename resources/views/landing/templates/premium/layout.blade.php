@@ -29,7 +29,7 @@
             <span class="pm-rule" aria-hidden="true"></span>
             <a href="{{ route('campaign.show', $campaign) }}" class="pm-brand">
                 @if(!empty($campaign->branding['logo']))
-                    <img src="{{ Storage::disk('public')->url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
+                    <img src="{{ \App\Landing\Media::url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
                 @else
                     <span class="lp-brand-name">{{ $campaign->brand?->name }}</span>
                 @endif

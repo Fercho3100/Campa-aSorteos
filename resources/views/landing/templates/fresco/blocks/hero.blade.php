@@ -19,7 +19,7 @@
     <div class="fr-hero-visual" aria-hidden="true">
         <span class="fr-orb"></span>
         @if($image)
-            <img src="{{ Storage::disk('public')->url($image) }}" alt="" class="lp-hero-img fr-hero-img">
+            <img src="{{ \App\Landing\Media::url($image) }}" alt="" class="lp-hero-img fr-hero-img">
         @else
             <div class="fr-ticket">
                 <p class="fr-ticket-kicker">Raspá y ganá</p>

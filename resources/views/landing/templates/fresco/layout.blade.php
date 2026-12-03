@@ -43,7 +43,7 @@
         <div class="lp-container lp-header-inner">
             <a href="{{ route('campaign.show', $campaign) }}" class="fr-brand">
                 @if(!empty($campaign->branding['logo']))
-                    <img src="{{ Storage::disk('public')->url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
+                    <img src="{{ \App\Landing\Media::url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
                 @else
                     <span class="fr-brand-mark" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 2.5c3.6 4.3 6.5 8 6.5 11.4A6.5 6.5 0 0 1 5.5 13.9C5.5 10.5 8.4 6.8 12 2.5Z"/></svg>

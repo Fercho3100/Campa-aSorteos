@@ -14,7 +14,7 @@
     <div class="pm-hero-visual">
         @if($image)
             <div class="pm-arch">
-                <img src="{{ Storage::disk('public')->url($image) }}" alt="" class="lp-hero-img">
+                <img src="{{ \App\Landing\Media::url($image) }}" alt="" class="lp-hero-img">
             </div>
         @else
             <svg class="pm-emblem" viewBox="0 0 300 300" aria-hidden="true" focusable="false">

@@ -11,3 +11,13 @@
 {{-- Sin escapar a propósito: Theme valida todo (colores hex, fuentes y radios de una lista cerrada en config).
      Con {{ }} las comillas de las fuentes salían como &#039; y el CSS quedaba inválido. --}}
 <style>:root { {!! $theme->cssVariables() !!} }</style>
+@if($designerEmbed ?? false)
+    {{-- Vista previa dentro del diseñador: nada se envía ni navega (no crea participaciones por accidente). --}}
+    <script>
+        document.addEventListener('submit', (e) => e.preventDefault(), true);
+        document.addEventListener('click', (e) => {
+            const a = e.target.closest('a[href]');
+            if (a && !a.getAttribute('href').startsWith('#')) e.preventDefault();
+        }, true);
+    </script>
+@endif

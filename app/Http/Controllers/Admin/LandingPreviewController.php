@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ActivationMethod;
 use App\Enums\EntryResult;
 use App\Http\Controllers\Controller;
+use App\Landing\LandingDraft;
 use App\Landing\SampleCampaign;
 use App\Landing\TemplateRegistry;
 use App\Models\Award;
@@ -56,16 +57,26 @@ class LandingPreviewController extends Controller
     {
         Gate::authorize('view', $campaign);
 
+        // Diseñador: superpone lo que se está editando (sin guardar) a la campaña, solo en memoria.
+        if ($request->boolean('borrador') && ($draft = LandingDraft::get($request->user(), $campaign))) {
+            LandingDraft::apply($campaign, $draft);
+        }
+
         if ($override = $request->query('plantilla')) {
             abort_unless(array_key_exists($override, TemplateRegistry::all()), 404);
             $campaign->template = $override; // solo en memoria
         }
 
-        return $this->render($campaign->load('prizes', 'brand'), $screen, banner: true, templateOverride: (bool) $override);
+        // Dentro del diseñador (iframe) no hace falta el aviso: el panel ya dice que es una vista previa.
+        $embed = $request->boolean('embed');
+
+        return $this->render($campaign->load('prizes', 'brand'), $screen, banner: ! $embed, templateOverride: (bool) $override, embed: $embed);
     }
 
-    private function render(Campaign $campaign, string $screen, bool $banner, bool $templateOverride = false): View
+    private function render(Campaign $campaign, string $screen, bool $banner, bool $templateOverride = false, bool $embed = false): View
     {
+        view()->share('designerEmbed', $embed);
+
         abort_unless(in_array($screen, self::SCREENS, true), 404);
 
         $tpl = TemplateRegistry::for($campaign);

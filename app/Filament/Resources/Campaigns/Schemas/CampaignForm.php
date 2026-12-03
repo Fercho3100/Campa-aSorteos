@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Campaigns\Schemas;
 use App\Enums\ActivationMethod;
 use App\Enums\CampaignMode;
 use App\Enums\CampaignStatus;
+use App\Filament\Resources\Campaigns\CampaignResource;
 use App\Landing\Template;
 use App\Landing\TemplateRegistry;
 use App\Landing\Theme;
@@ -32,7 +33,9 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -259,106 +262,134 @@ class CampaignForm
         return Tab::make('Diseño')
             ->icon('heroicon-o-paint-brush')
             ->schema([
-                Section::make('Plantilla')
-                    ->description('Elegí un diseño y adaptalo a tu marca, o empezá desde cero con «Libre».')
+                // Al crear: elegir plantilla y armar desde acá. Al editar: el diseñador con vista previa en vivo.
+                Group::make(self::landingComponents())->visibleOn('create'),
+                Section::make('Diseñador de la landing')
+                    ->description('Editá la página con la vista previa al lado: cada cambio se ve al instante y nada se publica hasta que guardás.')
+                    ->icon('heroicon-o-paint-brush')
+                    ->visibleOn('edit')
                     ->schema([
-                        Radio::make('template')
-                            ->hiddenLabel()
-                            ->options(fn () => collect(TemplateRegistry::all())->map(fn (Template $t) => new HtmlString(
-                                ($t->thumbnail() ? '<img src="'.e($t->thumbnail()).'" alt="" style="width:100%;max-width:220px;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:1px solid rgb(0 0 0 / .1);margin-bottom:6px">' : '')
-                                .'<strong>'.e($t->name).'</strong>'
-                            ))->all())
-                            ->descriptions(fn () => collect(TemplateRegistry::all())->map(fn (Template $t) => $t->description)->all())
-                            ->default(TemplateRegistry::DEFAULT)
-                            ->in(fn () => array_keys(TemplateRegistry::all()))
-                            ->required()
-                            ->live()
-                            ->columns(['default' => 1, 'sm' => 2, 'xl' => 4]),
                         Actions::make([
-                            Action::make('useSample')
-                                ->label('Usar el contenido de ejemplo de la plantilla')
-                                ->icon('heroicon-o-sparkles')
-                                ->color('gray')
-                                ->requiresConfirmation()
-                                ->modalDescription('Reemplaza las secciones de la página por las de ejemplo de la plantilla, vuelve a sus colores y tipografía y usa su juego sugerido. Tus imágenes, preguntas frecuentes y reglas no se tocan. Los cambios se aplican al guardar.')
-                                ->action(function (Get $get, Set $set, ?Campaign $record) {
-                                    $key = $get('template') ?: TemplateRegistry::DEFAULT;
-                                    $brand = $record?->brand?->name ?? Filament::getTenant()?->name ?? '';
-                                    $set('content', TemplateRegistry::sampleContent($key, $get('name') ?: 'Tu promoción', $brand, $get('activation_method')));
-                                    foreach (Theme::OVERRIDABLE as $field) {
-                                        $set("branding.{$field}", null);
-                                    }
-                                    $set('game_type', TemplateRegistry::get($key)->game);
-                                }),
-                            Action::make('preview')
-                                ->label('Vista previa')
-                                ->icon('heroicon-o-eye')
-                                ->color('gray')
-                                ->url(fn (Get $get, ?Campaign $record) => $record
-                                    ? route('landing.campaign-preview', [$record, 'inicio']).'?plantilla='.($get('template') ?: TemplateRegistry::DEFAULT)
-                                    : route('landing.template-preview', [$get('template') ?: TemplateRegistry::DEFAULT, 'inicio']), shouldOpenInNewTab: true)
-                                ->tooltip('Muestra lo guardado. Guardá antes para ver tus últimos cambios.'),
-                        ])->key('templateActions'),
+                            Action::make('openDesigner')
+                                ->label('Abrir el diseñador')
+                                ->icon('heroicon-o-arrow-right')
+                                ->url(fn (?Campaign $record) => $record ? CampaignResource::getUrl('design', ['record' => $record]) : null),
+                        ]),
                     ]),
-                Section::make('Colores y tipografía')
-                    ->description('Vacío = lo que trae la plantilla. El texto de los botones se ajusta solo para que siempre se lea.')
-                    ->columns(['default' => 1, 'md' => 2])
-                    ->schema([
-                        ColorPicker::make('branding.primary_color')->label('Color principal')->live(onBlur: true)
-                            ->placeholder(fn (Get $get) => self::templateToken($get, 'primary_color')),
-                        ColorPicker::make('branding.secondary_color')->label('Color secundario')
-                            ->placeholder(fn (Get $get) => self::templateToken($get, 'secondary_color')),
-                        ColorPicker::make('branding.background_color')->label('Fondo de la página')->live(onBlur: true)
-                            ->placeholder(fn (Get $get) => self::templateToken($get, 'background_color')),
-                        ColorPicker::make('branding.text_color')->label('Color del texto')->live(onBlur: true)
-                            ->placeholder(fn (Get $get) => self::templateToken($get, 'text_color'))
-                            ->helperText(fn (Get $get) => self::contrastWarning($get)),
-                        Select::make('branding.font_pair')->label('Tipografía')
-                            ->options(fn () => collect(config('landing.fonts'))->map(fn ($f) => $f['label'])->all())
-                            ->placeholder(fn (Get $get) => 'De la plantilla: '.(config('landing.fonts')[self::templateToken($get, 'font_pair')]['label'] ?? '')),
-                        Select::make('branding.radius')->label('Bordes')
-                            ->options(fn () => collect(config('landing.radius'))->map(fn ($r) => $r['label'])->all())
-                            ->placeholder(fn (Get $get) => 'De la plantilla: '.(config('landing.radius')[self::templateToken($get, 'radius')]['label'] ?? '')),
-                    ]),
-                Section::make('Imágenes')
-                    ->columns(['default' => 1, 'md' => 2])
-                    ->schema([
-                        FileUpload::make('branding.logo')
-                            ->label('Logo')
-                            ->helperText('PNG o SVG con fondo transparente.')
-                            ->image()
-                            ->disk('public')
-                            ->directory('branding')
-                            ->maxSize(2048),
-                        FileUpload::make('branding.hero_image')
-                            ->label('Imagen principal')
-                            ->helperText('Se usa en la portada si el bloque no tiene su propia imagen. Horizontal, mínimo 1600 px.')
-                            ->image()
-                            ->disk('public')
-                            ->directory('branding')
-                            ->maxSize(4096),
-                    ]),
-                Builder::make('content')
-                    ->label('Secciones de la página')
-                    ->helperText('Arrastrá para ordenar. Si no agregás «Formulario», va después de la portada; las preguntas frecuentes van al final.')
-                    ->addActionLabel('Agregar sección')
-                    ->collapsible()
-                    ->blockNumbers(false)
-                    ->blocks(self::blocks()),
-                Repeater::make('faq')
-                    ->label('Preguntas frecuentes')
-                    ->schema([
-                        TextInput::make('question')->label('Pregunta')->required(),
-                        Textarea::make('answer')->label('Respuesta')->rows(2)->required(),
-                    ])
-                    ->itemLabel(fn (array $state) => $state['question'] ?? null)
-                    ->addActionLabel('Agregar pregunta frecuente')
-                    ->collapsible()
-                    ->defaultItems(0),
-                Textarea::make('claim_instructions')
-                    ->label('Instrucciones para reclamar el premio')
-                    ->rows(3),
             ]);
+    }
+
+    /**
+     * Campos de diseño de la landing (plantilla, colores, imágenes, secciones, FAQ).
+     * Los usa el formulario de creación y el diseñador (Pages\DesignLanding).
+     *
+     * @return array<Component>
+     */
+    public static function landingComponents(bool $designer = false): array
+    {
+        return [
+            Section::make('Plantilla')
+                ->description('Elegí un diseño y adaptalo a tu marca, o empezá desde cero con «Libre».')
+                ->schema([
+                    Radio::make('template')
+                        ->hiddenLabel()
+                        ->options(fn () => collect(TemplateRegistry::all())->map(fn (Template $t) => new HtmlString(
+                            ($t->thumbnail() ? '<img src="'.e($t->thumbnail()).'" alt="" style="width:100%;max-width:220px;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:10px;border:1px solid rgb(0 0 0 / .1);margin-bottom:6px">' : '')
+                            .'<strong>'.e($t->name).'</strong>'
+                        ))->all())
+                        ->descriptions(fn () => collect(TemplateRegistry::all())->map(fn (Template $t) => $t->description)->all())
+                        ->default(TemplateRegistry::DEFAULT)
+                        ->in(fn () => array_keys(TemplateRegistry::all()))
+                        ->required()
+                        ->live()
+                        // En el diseñador la columna es angosta: dos plantillas por fila.
+                        ->columns($designer ? ['default' => 1, 'sm' => 2] : ['default' => 1, 'sm' => 2, 'xl' => 4]),
+                    Actions::make([
+                        Action::make('useSample')
+                            ->label('Usar el contenido de ejemplo de la plantilla')
+                            ->icon('heroicon-o-sparkles')
+                            ->color('gray')
+                            ->requiresConfirmation()
+                            ->modalDescription('Reemplaza las secciones de la página por las de ejemplo de la plantilla, vuelve a sus colores y tipografía y usa su juego sugerido. Tus imágenes, preguntas frecuentes y reglas no se tocan. Los cambios se aplican al guardar.')
+                            ->action(function (Get $get, Set $set, ?Campaign $record) {
+                                $key = $get('template') ?: TemplateRegistry::DEFAULT;
+                                $brand = $record?->brand?->name ?? Filament::getTenant()?->name ?? '';
+                                $set('content', self::withBlockFields(TemplateRegistry::sampleContent($key, $get('name') ?: $record?->name ?: 'Tu promoción', $brand, $get('activation_method') ?? $record?->activation_method)));
+                                foreach (Theme::OVERRIDABLE as $field) {
+                                    $set("branding.{$field}", null);
+                                }
+                                $set('game_type', TemplateRegistry::get($key)->game);
+                            }),
+                        Action::make('preview')
+                            ->label('Vista previa')
+                            ->icon('heroicon-o-eye')
+                            ->color('gray')
+                            ->url(fn (Get $get, ?Campaign $record) => $record
+                                ? route('landing.campaign-preview', [$record, 'inicio']).'?plantilla='.($get('template') ?: TemplateRegistry::DEFAULT)
+                                : route('landing.template-preview', [$get('template') ?: TemplateRegistry::DEFAULT, 'inicio']), shouldOpenInNewTab: true)
+                            ->tooltip('Muestra la plantilla con datos de ejemplo.')
+                            ->hidden(fn (?Campaign $record) => $record !== null), // en el diseñador la vista previa ya está al lado
+                    ])->key('templateActions'),
+                ]),
+            Section::make('Colores y tipografía')
+                ->description('Vacío = lo que trae la plantilla. El texto de los botones se ajusta solo para que siempre se lea.')
+                ->columns(['default' => 1, 'md' => 2])
+                ->schema([
+                    ColorPicker::make('branding.primary_color')->label('Color principal')->live(onBlur: true)
+                        ->placeholder(fn (Get $get) => self::templateToken($get, 'primary_color')),
+                    ColorPicker::make('branding.secondary_color')->label('Color secundario')
+                        ->placeholder(fn (Get $get) => self::templateToken($get, 'secondary_color')),
+                    ColorPicker::make('branding.background_color')->label('Fondo de la página')->live(onBlur: true)
+                        ->placeholder(fn (Get $get) => self::templateToken($get, 'background_color')),
+                    ColorPicker::make('branding.text_color')->label('Color del texto')->live(onBlur: true)
+                        ->placeholder(fn (Get $get) => self::templateToken($get, 'text_color'))
+                        ->helperText(fn (Get $get) => self::contrastWarning($get)),
+                    Select::make('branding.font_pair')->label('Tipografía')
+                        ->options(fn () => collect(config('landing.fonts'))->map(fn ($f) => $f['label'])->all())
+                        ->placeholder(fn (Get $get) => 'De la plantilla: '.(config('landing.fonts')[self::templateToken($get, 'font_pair')]['label'] ?? '')),
+                    Select::make('branding.radius')->label('Bordes')
+                        ->options(fn () => collect(config('landing.radius'))->map(fn ($r) => $r['label'])->all())
+                        ->placeholder(fn (Get $get) => 'De la plantilla: '.(config('landing.radius')[self::templateToken($get, 'radius')]['label'] ?? '')),
+                ]),
+            Section::make('Imágenes')
+                ->columns(['default' => 1, 'md' => 2])
+                ->schema([
+                    FileUpload::make('branding.logo')
+                        ->label('Logo')
+                        ->helperText('PNG o SVG con fondo transparente.')
+                        ->image()
+                        ->disk('public')
+                        ->directory('branding')
+                        ->maxSize(2048),
+                    FileUpload::make('branding.hero_image')
+                        ->label('Imagen principal')
+                        ->helperText('Se usa en la portada si el bloque no tiene su propia imagen. Horizontal, mínimo 1600 px.')
+                        ->image()
+                        ->disk('public')
+                        ->directory('branding')
+                        ->maxSize(4096),
+                ]),
+            Builder::make('content')
+                ->label('Secciones de la página')
+                ->helperText('Arrastrá para ordenar. Si no agregás «Formulario», va después de la portada; las preguntas frecuentes van al final.')
+                ->addActionLabel('Agregar sección')
+                ->collapsible()
+                ->blockNumbers(false)
+                ->blocks(self::blocks()),
+            Repeater::make('faq')
+                ->label('Preguntas frecuentes')
+                ->schema([
+                    TextInput::make('question')->label('Pregunta')->required(),
+                    Textarea::make('answer')->label('Respuesta')->rows(2)->required(),
+                ])
+                ->itemLabel(fn (array $state) => $state['question'] ?? null)
+                ->addActionLabel('Agregar pregunta frecuente')
+                ->collapsible()
+                ->defaultItems(0),
+            Textarea::make('claim_instructions')
+                ->label('Instrucciones para reclamar el premio')
+                ->rows(3),
+        ];
     }
 
     /** @return Block[] bloques de la landing (contrato en App\Landing; las plantillas los dibujan). */
@@ -409,6 +440,32 @@ class CampaignForm
                 Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
             ]),
         ];
+    }
+
+    /** Campos de cada bloque (los que no trae un contenido de ejemplo se agregan vacíos). */
+    private const BLOCK_FIELDS = [
+        'hero' => ['title', 'subtitle', 'image'],
+        'countdown' => ['title', 'target'],
+        'how_it_works' => ['title', 'steps'],
+        'prizes' => ['title', 'text'],
+        'cta' => ['text', 'button_label'],
+        'text' => ['title', 'body'],
+        'image' => ['image', 'alt', 'caption'],
+        'faq' => ['title'],
+    ];
+
+    /**
+     * Completa con null los campos que faltan: si no, componentes como FileUpload no encuentran
+     * su propiedad en Livewire al reemplazar el contenido desde una acción.
+     */
+    private static function withBlockFields(array $content): array
+    {
+        return array_map(function (array $block) {
+            $defaults = array_fill_keys(self::BLOCK_FIELDS[$block['type']] ?? [], null);
+            $block['data'] = [...$defaults, ...($block['data'] ?? [])];
+
+            return $block;
+        }, $content);
     }
 
     /** Valor por defecto de la plantilla elegida (para mostrar como placeholder). */

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\Campaigns\Pages\CreateCampaign;
-use App\Filament\Resources\Campaigns\Pages\EditCampaign;
+use App\Filament\Resources\Campaigns\Pages\DesignLanding;
 use App\Landing\PageBlocks;
 use App\Landing\TemplateRegistry;
 use App\Landing\Theme;
@@ -197,7 +197,7 @@ class LandingTemplatesTest extends TestCase
         Storage::fake('public')->put('branding/logo.png', 'png');
         $c = $this->campaign(['brand_id' => Filament::getTenant()->id, 'branding' => ['primary_color' => '#000000', 'logo' => 'branding/logo.png']]);
 
-        Livewire::test(EditCampaign::class, ['record' => $c->slug])
+        Livewire::test(DesignLanding::class, ['record' => $c->slug])
             ->fillForm(['template' => 'libre'])
             ->callAction(TestAction::make('useSample')->schemaComponent('templateActions'))
             ->call('save')

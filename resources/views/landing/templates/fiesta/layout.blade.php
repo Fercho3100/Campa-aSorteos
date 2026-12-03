@@ -9,7 +9,7 @@
         <div class="fi-wrap fi-header-inner">
             <a href="{{ route('campaign.show', $campaign) }}" class="fi-brand">
                 @if(!empty($campaign->branding['logo']))
-                    <img src="{{ Storage::disk('public')->url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
+                    <img src="{{ \App\Landing\Media::url($campaign->branding['logo']) }}" alt="{{ $campaign->brand?->name }}" class="lp-logo">
                 @else
                     <span class="lp-brand-name">{{ $campaign->brand?->name }}</span>
                 @endif

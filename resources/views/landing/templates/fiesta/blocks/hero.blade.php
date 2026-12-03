@@ -20,7 +20,7 @@
 
         <div class="fi-hero-art">
             @if($image)
-                <div class="fi-hero-photo"><img src="{{ Storage::disk('public')->url($image) }}" alt=""></div>
+                <div class="fi-hero-photo"><img src="{{ \App\Landing\Media::url($image) }}" alt=""></div>
             @endif
             @if($totalPrizes > 0)
                 <div class="fi-burst">

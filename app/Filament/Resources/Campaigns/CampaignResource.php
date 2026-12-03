@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Campaigns;
 
 use App\Filament\Resources\Campaigns\Pages\CreateCampaign;
+use App\Filament\Resources\Campaigns\Pages\DesignLanding;
 use App\Filament\Resources\Campaigns\Pages\EditCampaign;
 use App\Filament\Resources\Campaigns\Pages\ListCampaigns;
 use App\Filament\Resources\Campaigns\Schemas\CampaignForm;
@@ -63,6 +64,7 @@ class CampaignResource extends Resource
             'index' => ListCampaigns::route('/'),
             'create' => CreateCampaign::route('/create'),
             'edit' => EditCampaign::route('/{record}/edit'),
+            'design' => DesignLanding::route('/{record}/disenar'),
         ];
     }
 
