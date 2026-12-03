@@ -184,7 +184,9 @@ Tenancy y permisos:
 - `phpunit.xml` fuerza OCR y captcha apagados en los tests.
 
 **Plantillas de landing (diseño).** Cada campaña elige una plantilla (`campaigns.template`) y la adapta, o arma desde cero con «Libre».
-- Plantillas: `libre`, `fiesta`, `fresco`, `premium` en `resources/views/landing/templates/{clave}/` (`template.php` con tema
+- Plantillas: `libre`, `fiesta`, `fresco`, `premium`, `semillas` (a la medida de Semillas Saludables: verde #009844,
+  amarillo #ffb200, crema, par tipográfico `natural` = Poppins + Quicksand, tarro de maní en SVG; en un `<svg>` que usa
+  un `<symbol>` el viewBox externo debe empezar en 0 0) en `resources/views/landing/templates/{clave}/` (`template.php` con tema
   y contenido de ejemplo, `layout.blade.php`, `blocks/*`) + `resources/css/landing/{clave}.css` (importa `base.css`, el
   contrato de clases `lp-*`). Si una plantilla no redefine un bloque se usa el de `libre`.
 - `App\Landing`: `TemplateRegistry`, `Theme` (tokens de la plantilla + lo que elige la marca, validado; texto sobre colores
@@ -195,7 +197,7 @@ Tenancy y permisos:
 - Textos de ejemplo: marcadores `{campaign}`, `{brand}`, `{accion}`, `{Accion}`, `{fuente}`, `{fuentes}` (según el método).
 - Vistas previas (auth): `/plantillas/{clave}/vista-previa/{inicio|participar|factura|gana|pierde|bases}` (admite
   `?primary=&secondary=&bg=&text=&font=&radius=&imagenes=1`) y `/c/{slug}/vista-previa/{pantalla}?plantilla=`.
-- Miniaturas del panel: `node scripts/landing-thumbnails.cjs libre fiesta fresco premium` (con la app corriendo).
+- Miniaturas del panel: `node scripts/landing-thumbnails.cjs libre fiesta fresco premium semillas` (con la app corriendo).
 - Al agregar clases de Tailwind o CSS: `npm run build`. Tests: `tests/Feature/LandingTemplatesTest.php` recorre todas las
   pantallas de cada plantilla.
 

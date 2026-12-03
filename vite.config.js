@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/landing/libre.css',
                 'resources/css/landing/fiesta.css',
                 'resources/css/landing/fresco.css',
+                'resources/css/landing/semillas.css',
                 'resources/css/landing/premium.css',
             ],
             refresh: true,

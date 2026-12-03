@@ -17,7 +17,7 @@ final class TemplateRegistry
     public const DEFAULT = 'libre';
 
     /** Orden en el panel. */
-    public const KEYS = ['libre', 'fiesta', 'fresco', 'premium'];
+    public const KEYS = ['libre', 'fiesta', 'fresco', 'premium', 'semillas'];
 
     /** @var array<string,Template> */
     private static array $cache = [];

@@ -12,6 +12,7 @@ return [
         'elegante' => ['label' => 'Elegante (Playfair Display + Lato)', 'heading' => 'Playfair Display', 'body' => 'Lato', 'family' => 'playfair-display:600,700,800|lato:400,700'],
         'fresca' => ['label' => 'Fresca (DM Sans)', 'heading' => 'DM Sans', 'body' => 'DM Sans', 'family' => 'dm-sans:400,500,700'],
         'impacto' => ['label' => 'Impacto (Archivo Black + Archivo)', 'heading' => 'Archivo Black', 'body' => 'Archivo', 'family' => 'archivo-black:400|archivo:400,500,700'],
+        'natural' => ['label' => 'Natural (Poppins + Quicksand)', 'heading' => 'Poppins', 'body' => 'Quicksand', 'family' => 'poppins:600,700,800|quicksand:500,600,700'],
         'amigable' => ['label' => 'Amigable (Fredoka + Nunito)', 'heading' => 'Fredoka', 'body' => 'Nunito', 'family' => 'fredoka:500,600,700|nunito:400,600,700'],
     ],
 
