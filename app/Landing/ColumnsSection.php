@@ -2,6 +2,8 @@
 
 namespace App\Landing;
 
+use App\Landing\Concerns\HasSectionBackground;
+
 /**
  * Sección con columnas (bloque "columns" de la landing), al estilo de un constructor visual,
  * pero con datos estructurados: nada de HTML libre. Esta clase valida lo que guardó la marca
@@ -13,6 +15,8 @@ namespace App\Landing;
  */
 final class ColumnsSection
 {
+    use HasSectionBackground;
+
     /** Distribuciones: fracciones de cada columna (CSS grid). */
     public const LAYOUTS = [
         '1' => ['1fr'],
@@ -110,45 +114,6 @@ final class ColumnsSection
         }
 
         return collect($vars)->map(fn ($value, $key) => "{$key}: {$value}")->implode('; ');
-    }
-
-    public function background(): string
-    {
-        $type = $this->data['background'] ?? 'none';
-
-        return match (true) {
-            $type === 'color' && Theme::hex($this->data['bg_color'] ?? null) => 'color',
-            $type === 'image' && Media::url($this->data['bg_image'] ?? null) => 'image',
-            default => 'none',
-        };
-    }
-
-    public function backgroundImage(): ?string
-    {
-        return $this->background() === 'image' ? Media::url($this->data['bg_image'] ?? null) : null;
-    }
-
-    public function overlay(): int
-    {
-        return max(0, min(85, (int) ($this->data['overlay'] ?? 40)));
-    }
-
-    /**
-     * Tono del texto: "light" (texto claro) o "dark" (oscuro) o "inherit" (el de la página).
-     * En automático se calcula por contraste con el fondo.
-     */
-    public function tone(): string
-    {
-        $chosen = $this->data['text_tone'] ?? 'auto';
-        if (in_array($chosen, ['light', 'dark'], true)) {
-            return $chosen;
-        }
-
-        return match ($this->background()) {
-            'color' => Theme::readableOn(Theme::hex($this->data['bg_color'])) === '#ffffff' ? 'light' : 'dark',
-            'image' => $this->overlay() >= 25 ? 'light' : 'inherit',
-            default => 'inherit',
-        };
     }
 
     /** Valida un elemento; devuelve null si está vacío o es de un tipo desconocido. */

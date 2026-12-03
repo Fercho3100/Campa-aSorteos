@@ -219,7 +219,14 @@ plantillas. Estilos en `base.css` (`.lp-cols*`, `.lp-el*`): requiere `npm run bu
 `postMessage({type:'lp-designer-select', index})` al panel, que abre y resalta el ítem del Builder (`[x-sortable-item]`).
 `PageBlocks` guarda `source` (índice) y omite bloques con `hidden` (toggle «Ocultar esta sección»; el formulario no se oculta).
 Secciones, columnas y elementos se pueden duplicar (`cloneable()`).
-Próximos pasos: estilos por bloque y bloques nuevos (galería, logos, redes).
+**Estilo por sección** (`data.style` de cada bloque menos `columns`, panel «Estilo de la sección»): fondo color/imagen con
+oscurecido, tono del texto, ancho del fondo (borde a borde o caja), espacio arriba/abajo y ocultar en celular/computadora
+(el formulario no se oculta). `App\Landing\SectionStyle` valida (listas cerradas) y `show.blade.php` envuelve la sección
+SOLO si hay algo elegido, en un `div.lp-main.lp-styled` (con `lp-main` siguen aplicando las reglas de ancho de la plantilla).
+Fondo y tono comparten código con columnas (`Concerns\HasSectionBackground`). Con tono forzado, las tarjetas vuelven al
+color de la página (`--lp-text-page`; lista en `base.css`): si una plantilla nueva tiene tarjetas o etiquetas propias,
+agregarlas ahí.
+Próximos pasos: bloques nuevos (galería, logos, redes).
 
 Gotchas de Filament v5 aprendidos:
 - Vistas propias dentro del panel: el panel no compila utilidades de Tailwind nuevas; usar CSS propio en la vista.

@@ -407,11 +407,13 @@ class CampaignForm
                 TextInput::make('title')->label('Título')->required()->maxLength(90),
                 Textarea::make('subtitle')->label('Subtítulo')->rows(2)->maxLength(200),
                 $image('image', 'Imagen (opcional)'),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('countdown')->label('Cuenta regresiva')->icon('heroicon-o-clock')->schema([
                 TextInput::make('title')->label('Texto')->default('La promoción termina en')->maxLength(80),
                 Select::make('target')->label('Cuenta hasta')->options(['end' => 'El cierre de la campaña', 'draw' => 'La fecha del sorteo'])->default('end'),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('how_it_works')->label('Cómo participar')->icon('heroicon-o-list-bullet')->schema([
@@ -421,36 +423,43 @@ class CampaignForm
                     ->simple(TextInput::make('text')->required()->maxLength(120))
                     ->addActionLabel('Agregar paso')
                     ->minItems(1),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('participate')->label('Formulario para participar')->icon('heroicon-o-pencil-square')->schema([
                 Placeholder::make('participate_info')->hiddenLabel()->content('Acá va el registro y el campo para el código o la factura. No necesita configuración.'),
+                self::styleSection(canHide: false),
             ]),
             Block::make('prizes')->label('Premios')->icon('heroicon-o-gift')->schema([
                 TextInput::make('title')->label('Título')->default('Premios'),
                 Textarea::make('text')->label('Texto')->rows(2),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('cta')->label('Llamado a la acción')->icon('heroicon-o-cursor-arrow-rays')->schema([
                 TextInput::make('text')->label('Texto')->required()->maxLength(120),
                 TextInput::make('button_label')->label('Botón')->default('Participá ya')->maxLength(30),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('text')->label('Texto')->icon('heroicon-o-bars-3-bottom-left')->schema([
                 TextInput::make('title')->label('Título')->maxLength(90),
                 Textarea::make('body')->label('Texto')->rows(4)->required(),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('image')->label('Imagen')->icon('heroicon-o-photo')->schema([
                 $image('image', 'Imagen')->required(),
                 TextInput::make('alt')->label('Descripción (para lectores de pantalla)')->maxLength(150),
                 TextInput::make('caption')->label('Pie de foto')->maxLength(150),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
             self::columnsBlock(),
             Block::make('faq')->label('Preguntas frecuentes')->icon('heroicon-o-question-mark-circle')->schema([
                 TextInput::make('title')->label('Título')->default('Preguntas frecuentes'),
                 Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
+                self::styleSection(),
                 self::hideToggle(),
             ]),
         ];
@@ -604,6 +613,46 @@ class CampaignForm
             ]);
     }
 
+    /**
+     * «Estilo de la sección» (data.style): fondo, ancho del fondo, espacio y pantallas donde se ve.
+     * Sin cambios la sección queda como la diseñó la plantilla. Lo valida App\Landing\SectionStyle.
+     */
+    private static function styleSection(bool $canHide = true): Section
+    {
+        return Section::make('Estilo de la sección')
+            ->description('Fondo, espacio y en qué pantallas se ve. Sin cambios, queda como en la plantilla.')
+            ->icon('heroicon-o-swatch')
+            ->collapsible()
+            ->collapsed()
+            ->compact()
+            ->schema([
+                Group::make([
+                    Select::make('background')->label('Fondo')->default('none')->selectablePlaceholder(false)->live()
+                        ->options(['none' => 'El de la plantilla', 'color' => 'Color', 'image' => 'Imagen']),
+                    ColorPicker::make('bg_color')->label('Color de fondo')
+                        ->visible(fn (Get $get) => $get('background') === 'color'),
+                    FileUpload::make('bg_image')->label('Imagen de fondo')->image()->disk('public')->directory('content')->maxSize(4096)
+                        ->visible(fn (Get $get) => $get('background') === 'image')
+                        ->columnSpanFull(),
+                    TextInput::make('overlay')->label('Oscurecer la imagen (%)')->numeric()->integer()->minValue(0)->maxValue(85)->default(40)
+                        ->helperText('Para que el texto se lea sobre la foto.')
+                        ->visible(fn (Get $get) => $get('background') === 'image'),
+                    Select::make('text_tone')->label('Color del texto')->default('auto')->selectablePlaceholder(false)
+                        ->options(['auto' => 'Automático (según el fondo)', 'light' => 'Claro', 'dark' => 'Oscuro'])
+                        ->helperText('Las tarjetas mantienen su propio color.')
+                        ->visible(fn (Get $get) => in_array($get('background'), ['color', 'image'], true)),
+                    Select::make('width')->label('Ancho del fondo')->default('full')->selectablePlaceholder(false)
+                        ->options(['full' => 'De borde a borde', 'boxed' => 'En una caja redondeada'])
+                        ->visible(fn (Get $get) => in_array($get('background'), ['color', 'image'], true)),
+                    Select::make('padding')->label('Espacio arriba y abajo')->default('auto')->selectablePlaceholder(false)
+                        ->options(['auto' => 'El de la plantilla', 'none' => 'Ninguno', 'sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
+                    Select::make('hide_on')->label('Mostrar en')->placeholder('Todas las pantallas')
+                        ->options(['mobile' => 'Solo computadora y tablet (ocultar en celular)', 'desktop' => 'Solo celular (ocultar en computadora)'])
+                        ->visible($canHide),
+                ])->statePath('style')->columns(2),
+            ]);
+    }
+
     /** «Ocultar sin borrar»: PageBlocks no muestra la sección (el formulario para participar no se puede ocultar). */
     private static function hideToggle(): Toggle
     {
@@ -611,6 +660,9 @@ class CampaignForm
             ->label('Ocultar esta sección')
             ->helperText('No se muestra en la landing, pero queda guardada para usarla después.');
     }
+
+    /** Campos de data.style (ver styleSection()). */
+    private const STYLE_FIELDS = ['background', 'bg_color', 'bg_image', 'overlay', 'text_tone', 'width', 'padding', 'hide_on'];
 
     /** Campos de cada bloque (los que no trae un contenido de ejemplo se agregan vacíos). */
     private const BLOCK_FIELDS = [
@@ -634,6 +686,10 @@ class CampaignForm
         return array_map(function (array $block) {
             $defaults = array_fill_keys([...self::BLOCK_FIELDS[$block['type']] ?? [], ...($block['type'] === 'participate' ? [] : ['hidden'])], null);
             $block['data'] = [...$defaults, ...($block['data'] ?? [])];
+            if ($block['type'] !== 'columns') {
+                $style = is_array($block['data']['style'] ?? null) ? $block['data']['style'] : [];
+                $block['data']['style'] = [...array_fill_keys(self::STYLE_FIELDS, null), ...$style];
+            }
 
             return $block;
         }, $content);

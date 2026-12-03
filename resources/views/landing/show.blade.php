@@ -10,6 +10,18 @@
         @if($designerEmbed ?? false)
             <template data-lp-block="{{ $block['source'] ?? '' }}" data-lp-type="{{ $block['type'] }}" data-lp-label="{{ \App\Landing\PageBlocks::LABELS[$block['type']] ?? $block['type'] }}"></template>
         @endif
-        @include($tpl->blockView($block['type']), ['data' => $block['data']])
+        @php($sectionStyle = \App\Landing\SectionStyle::of($block['type'], $block['data']))
+        @if($sectionStyle->isActive())
+            {{-- Estilo elegido por la marca: envoltorio con fondo/espacio; la sección de adentro no cambia. --}}
+            <div class="{{ $sectionStyle->classes() }}" style="{{ $sectionStyle->style() }}">
+                @if($sectionStyle->backgroundImage())
+                    <img src="{{ $sectionStyle->backgroundImage() }}" alt="" class="lp-styled-bg" loading="lazy">
+                    <span class="lp-styled-shade" aria-hidden="true"></span>
+                @endif
+                @include($tpl->blockView($block['type']), ['data' => $block['data']])
+            </div>
+        @else
+            @include($tpl->blockView($block['type']), ['data' => $block['data']])
+        @endif
     @endforeach
 @endsection

@@ -256,3 +256,34 @@ fieldset { border: 0; padding: 0; margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .lp-cols .lp-btn { transition: transform .15s ease, filter .15s ease; }
 }
+
+/* ── Estilo por sección (App\Landing\SectionStyle) ──────────────────────────
+ * Envoltorio opcional con clase "lp-main" (así las reglas de ancho de cada plantilla siguen
+ * aplicando a la sección de adentro). !important a propósito: anula el espacio y ancho que
+ * cada plantilla le da a .lp-main y a sus hijos. */
+.lp { --lp-text-page: var(--lp-text); --lp-muted-page: var(--lp-muted); }
+.lp .lp-main.lp-styled {
+    position: relative; isolation: isolate; flex: none !important; gap: 0 !important; min-height: 0;
+    width: 100% !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important;
+    padding: var(--styled-padding, 0px) 0 !important;
+    background: var(--styled-bg, transparent);
+}
+.lp .lp-main.lp-styled > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+.lp .lp-main.lp-styled-has-bg { overflow: clip; }
+.lp .lp-main.lp-styled-boxed {
+    width: min(1120px, 100% - 40px) !important; margin-left: auto !important; margin-right: auto !important;
+    border-radius: var(--lp-radius); padding-left: clamp(0px, 3vw, 24px) !important; padding-right: clamp(0px, 3vw, 24px) !important;
+}
+.lp .lp-main.lp-styled > .lp-styled-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: -2; }
+.lp .lp-main.lp-styled > .lp-styled-shade { position: absolute; inset: 0; z-index: -1; background: rgb(0 0 0 / var(--styled-overlay, .4)); }
+.lp-styled-tone-light { color: #fff; --lp-text: #fff; --lp-muted: rgb(255 255 255 / .85); --lp-focus: #fff; }
+.lp-styled-tone-dark { color: #111827; --lp-text: #111827; --lp-muted: #4b5563; --lp-focus: #111827; }
+/* Las tarjetas conservan su propio fondo: vuelven al color de texto de la página. */
+:is(.lp-styled-tone-light, .lp-styled-tone-dark) :is(.lp-card, .lp-step, .lp-prize, .lp-faq-item, .lp-countdown-grid > div, .game-stage,
+    .fr-countdown, .fr-aside, .fr-eyebrow, .pm-feature, .pm-cta, .ss-countdown, .ss-band, .ss-kicker) {
+    color: var(--lp-text-page); --lp-text: var(--lp-text-page); --lp-muted: var(--lp-muted-page); --lp-focus: var(--lp-text-page);
+}
+/* Etiquetas translúcidas de una plantilla: fondo opaco para que se lean sobre cualquier color. */
+:is(.lp-styled-tone-light, .lp-styled-tone-dark) .fr-eyebrow { background: var(--lp-bg); }
+/* Etiquetas en el color de acento de la plantilla (pensado para su fondo): toman el color de la sección. */
+:is(.lp-styled-tone-light, .lp-styled-tone-dark) .pm-eyebrow { color: inherit; }
