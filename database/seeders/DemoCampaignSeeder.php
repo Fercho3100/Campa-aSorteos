@@ -49,8 +49,10 @@ class DemoCampaignSeeder extends Seeder
                 'status' => CampaignStatus::Active,
                 'mode' => CampaignMode::InstantWin,
                 'activation_method' => $def['activation_method'],
-                'starts_at' => now()->startOfDay(),
-                'ends_at' => now()->addWeeks(6)->endOfDay(),
+                // Día local de la campaña, guardado en UTC (Invariante 6). Eloquent no convierte
+                // zonas al guardar, por eso el ->utc() explícito.
+                'starts_at' => now('America/Costa_Rica')->startOfDay()->utc(),
+                'ends_at' => now('America/Costa_Rica')->addWeeks(6)->endOfDay()->utc(),
                 'win_probability' => 0.25,
                 'max_wins_per_participant' => 1,
                 'branding' => ['primary_color' => '#b45309', 'secondary_color' => '#fde68a'],

@@ -3,7 +3,7 @@ name: Tests
 on:
   push:
     branches:
-      - master
+      - main
       - '*.x'
   pull_request:
   schedule:
@@ -30,10 +30,10 @@ jobs:
           persist-credentials: false
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # v2
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, gd, intl
           coverage: none
 
       - name: Install Composer dependencies
@@ -45,5 +45,78 @@ jobs:
       - name: Generate app key
         run: php artisan key:generate
 
+      - name: Tesseract (test de integración del OCR)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa
+
+      - name: Build assets (las vistas usan @vite)
+        run: npm ci && npm run build
+
       - name: Execute tests
         run: php artisan test
+
+      - name: JS tests (lógica de los juegos)
+        run: npm run test:js
+
+  # Base de producción (MySQL 8): suite completa + concurrencia real (N procesos contra el
+  # mismo cupo / código / factura, tests/Concurrency).
+  mysql:
+    runs-on: ubuntu-latest
+    name: MySQL 8 (suite + concurrencia)
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: promos_test
+          MYSQL_USER: promos
+          MYSQL_PASSWORD: promos
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: 8.3
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, pdo_mysql, sqlite, pdo_sqlite, gd, intl
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env && php artisan key:generate
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE promos_concurrency CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON promos_concurrency.* TO 'promos'@'%';"
+
+      - name: Build assets (las vistas usan @vite)
+        run: npm ci && npm run build
+
+      - name: Tests on MySQL
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: promos_test
+          DB_USERNAME: promos
+          DB_PASSWORD: promos
+        run: php artisan test
+
+      - name: Concurrency tests on MySQL
+        env:
+          CONCURRENCY_DB_CONNECTION: mysql
+          CONCURRENCY_DB_DATABASE: promos_concurrency
+          CONCURRENCY_DB_USERNAME: promos
+          CONCURRENCY_DB_PASSWORD: promos
+        run: php artisan test --testsuite=Concurrency

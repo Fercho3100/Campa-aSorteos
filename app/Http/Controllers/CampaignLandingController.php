@@ -14,9 +14,11 @@ use App\Models\Entry;
 use App\Models\Participant;
 use App\Models\RedemptionAttempt;
 use App\Support\CustomFields;
+use App\Support\Turnstile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -47,6 +49,15 @@ class CampaignLandingController extends Controller
 
     public function register(Request $request, Campaign $campaign, RegisterParticipant $register): RedirectResponse
     {
+        try {
+            return $this->doRegister($request, $campaign, $register);
+        } catch (ValidationException $e) {
+            return $this->backToForm($e->errors());
+        }
+    }
+
+    private function doRegister(Request $request, Campaign $campaign, RegisterParticipant $register): RedirectResponse
+    {
         $data = $request->validate([
             'full_name' => ['required', 'string', 'max:150'],
             'id_type' => ['nullable', 'in:cedula_fisica,dimex,pasaporte'],
@@ -58,7 +69,8 @@ class CampaignLandingController extends Controller
             'accept_terms' => ['accepted'],
             'marketing_opt_in' => ['nullable', 'boolean'],
             'answers' => ['nullable', 'array'],
-        ]);
+            ...Turnstile::rules($request->ip()),
+        ], Turnstile::messages());
 
         $participant = $register->handle($campaign, $data, $request->ip(), $request->userAgent());
         $request->session()->put($this->sessionKey($campaign), $participant->id);
@@ -68,12 +80,24 @@ class CampaignLandingController extends Controller
 
     public function participate(Request $request, Campaign $campaign, RedeemCode $redeemCode, SubmitInvoice $submitInvoice): RedirectResponse
     {
+        try {
+            return $this->doParticipate($request, $campaign, $redeemCode, $submitInvoice);
+        } catch (ValidationException $e) {
+            return $this->backToForm($e->errors());
+        }
+    }
+
+    private function doParticipate(Request $request, Campaign $campaign, RedeemCode $redeemCode, SubmitInvoice $submitInvoice): RedirectResponse
+    {
         $participant = $this->currentParticipant($campaign);
         abort_unless($participant, 403, 'Registrate antes de participar.');
 
         if ($this->tooManyAttempts($request, $campaign, $participant)) {
-            return back()->withErrors(['activation' => RedemptionException::messageFor(AttemptOutcome::RateLimited)]);
+            return $this->backToForm(['activation' => RedemptionException::messageFor(AttemptOutcome::RateLimited)]);
         }
+
+        // Captcha antes de tocar códigos o facturas (desactivado si no hay claves).
+        $request->validate(Turnstile::rules($request->ip()), Turnstile::messages());
 
         try {
             if ($campaign->activation_method === ActivationMethod::PrintedCode) {
@@ -90,7 +114,7 @@ class CampaignLandingController extends Controller
                 $result = $submitInvoice->handle($campaign, $participant, $data, $request->file('invoice_photo'), $request->input('answers', []), $request->ip());
             }
         } catch (RedemptionException $e) {
-            return back()->withInput()->withErrors(['activation' => $e->getMessage()]);
+            return $this->backToForm(['activation' => $e->getMessage()]);
         }
 
         return redirect()->route('campaign.result', [$campaign, $result->entry]);
@@ -101,7 +125,31 @@ class CampaignLandingController extends Controller
         $participant = $this->currentParticipant($campaign);
         abort_unless($participant && (int) $entry->participant_id === (int) $participant->id && (int) $entry->campaign_id === (int) $campaign->id, 404);
 
-        return view('landing.result', ['campaign' => $campaign, 'entry' => $entry->load('award.prize', 'invoice')]);
+        return view('landing.result', [
+            'campaign' => $campaign,
+            'entry' => $entry->load('award.prize', 'invoice'),
+            'game' => self::game($campaign),
+        ]);
+    }
+
+    /** Juego de presentación del resultado según la campaña (por defecto, tómbola). */
+    public static function game(Campaign $campaign, ?string $override = null): string
+    {
+        $games = ['tombola', 'ruleta', 'raspadita'];
+
+        return in_array($override, $games, true) ? $override
+            : (in_array($campaign->game_type, $games, true) ? $campaign->game_type : 'tombola');
+    }
+
+    /**
+     * Vuelve al formulario (#participar) con TODOS los errores: sin el fragmento la página
+     * volvía arriba y el error quedaba fuera de la vista (revisión UX).
+     */
+    private function backToForm(array $errors): RedirectResponse
+    {
+        return redirect()->to(strtok(url()->previous(), '#').'#participar')
+            ->withInput(request()->except(['invoice_photo', 'cf-turnstile-response']))
+            ->withErrors($errors);
     }
 
     private function currentParticipant(Campaign $campaign): ?Participant

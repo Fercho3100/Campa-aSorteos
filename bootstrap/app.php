@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // No hay login fuera del panel: las rutas con 'auth' mandan al login de Filament.
+        $middleware->redirectGuestsTo(fn () => route('filament.admin.auth.login'));
+
+        // Dominio propio por campaña: debe correr antes del ruteo (reescribe la ruta).
+        $middleware->prepend(\App\Http\Middleware\ServeCampaignDomain::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

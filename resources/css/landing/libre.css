@@ -1,0 +1,7 @@
+@import './base.css';
+
+/* "Libre": la base tal cual. Todo lo visual sale de los tokens que elige la marca. */
+
+/* El encabezado y el pie se alinean con el contenido (680px). */
+.lp-libre .lp-narrow { max-width: 720px; }
+.lp-hero-prizes { margin: 14px 0 0; font-size: 15px; background: var(--lp-secondary); color: var(--lp-on-secondary); padding: 8px 14px; border-radius: 999px; }

@@ -12,6 +12,7 @@ use App\Models\PrizeQuota;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\BuildsCampaigns;
 use Tests\TestCase;
+use InvalidArgumentException;
 
 class ScheduledDrawAndQuotasTest extends TestCase
 {
@@ -40,6 +41,26 @@ class ScheduledDrawAndQuotasTest extends TestCase
         $this->assertSame(1, $draw->alternates_count);
         $this->assertSame(0, Entry::where('result', EntryResult::PendingDraw)->count());
         $this->assertSame(3, $prize->fresh()->awarded_count);
+    }
+
+    public function test_draw_checks_stock_against_locked_prize_row(): void
+    {
+        $c = $this->campaign(['mode' => CampaignMode::ScheduledDraw, 'draw_at' => now()->subMinute()]);
+        $prize = $this->prize($c, total: 2);
+        foreach ($this->codes($c, 4) as $i => $code) {
+            app(RedeemCode::class)->handle($c, $this->participant($c, (string) (700 + $i)), $code);
+        }
+
+        app(ExecuteDraw::class)->handle($c, $prize, winners: 2);
+
+        // $prize es la instancia vieja (awarded_count = 0 en memoria): el segundo sorteo
+        // debe ver el valor real de la fila bloqueada y negarse.
+        $this->expectException(InvalidArgumentException::class);
+        try {
+            app(ExecuteDraw::class)->handle($c, $prize, winners: 1);
+        } finally {
+            $this->assertSame(2, $prize->fresh()->awarded_count);
+        }
     }
 
     public function test_weekly_plan_creates_daily_quotas_for_selected_weekdays(): void
