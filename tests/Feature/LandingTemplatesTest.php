@@ -204,10 +204,10 @@ class LandingTemplatesTest extends TestCase
             ->assertHasNoFormErrors();
 
         $c->refresh();
-        // El Builder agrega como null los campos vacíos, «Ocultar» como false y el estilo vacío: se comparan sin ellos.
+        // El Builder agrega como null los campos vacíos, «Ocultar» como false y el estilo y los textos vacíos: se comparan sin ellos.
         $clean = fn (array $blocks) => array_map(fn ($b) => ['type' => $b['type'], 'data' => array_filter(
             $b['data'] ?? [],
-            fn ($v, $k) => $v !== null && ! ($k === 'hidden' && $v === false) && ! ($k === 'style' && ! array_filter($v)),
+            fn ($v, $k) => $v !== null && ! ($k === 'hidden' && $v === false) && ! (in_array($k, ['style', 'texts'], true) && ! array_filter($v)),
             ARRAY_FILTER_USE_BOTH,
         )], $blocks);
         $this->assertSame($clean(TemplateRegistry::sampleContent('libre', $c->name, $c->brand->name)), $clean($c->content));

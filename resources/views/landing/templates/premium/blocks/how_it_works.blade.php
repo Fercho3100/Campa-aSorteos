@@ -2,7 +2,7 @@
 @php($roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'])
 <section class="lp-section pm-section pm-how">
     <header class="pm-head">
-        <p class="pm-eyebrow"><span>Cómo participar</span></p>
+        <p class="pm-eyebrow"><span>{{ $tx('kicker', 'Cómo participar', $data) }}</span></p>
         <h2 class="lp-h2">{{ $data['title'] ?? '¿Cómo participar?' }}</h2>
     </header>
     <ol class="lp-steps pm-steps">

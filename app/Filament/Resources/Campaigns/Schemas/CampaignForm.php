@@ -11,6 +11,7 @@ use App\Landing\ExtraBlocks;
 use App\Landing\PageBlocks;
 use App\Landing\Template;
 use App\Landing\TemplateRegistry;
+use App\Landing\Texts;
 use App\Landing\Theme;
 use App\Models\Campaign;
 use App\Support\CampaignDomains;
@@ -39,7 +40,6 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -396,6 +396,7 @@ class CampaignForm
             Textarea::make('claim_instructions')
                 ->label('Instrucciones para reclamar el premio')
                 ->rows(3),
+            self::pageTextsSection(),
         ];
     }
 
@@ -408,13 +409,8 @@ class CampaignForm
             Block::make('hero')->label('Portada')->icon('heroicon-o-photo')->schema([
                 TextInput::make('title')->label('Título')->required()->maxLength(90),
                 Textarea::make('subtitle')->label('Subtítulo')->rows(2)->maxLength(200),
-                Grid::make(2)->schema([
-                    TextInput::make('button')->label('Texto del botón para participar')->maxLength(40)
-                        ->placeholder('¡Quiero participar!')->helperText('Vacío: el texto de la plantilla.'),
-                    TextInput::make('terms_button')->label('Texto del botón de bases')->maxLength(40)
-                        ->placeholder('Ver bases')->helperText('Solo en las plantillas que lo muestran (Semillas).'),
-                ]),
                 $image('image', 'Imagen (opcional)'),
+                self::textsSection('hero'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
@@ -431,16 +427,19 @@ class CampaignForm
                     ->simple(TextInput::make('text')->required()->maxLength(120))
                     ->addActionLabel('Agregar paso')
                     ->minItems(1),
+                self::textsSection('how_it_works'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('participate')->label('Formulario para participar')->icon('heroicon-o-pencil-square')->schema([
                 Placeholder::make('participate_info')->hiddenLabel()->content('Acá va el registro y el campo para el código o la factura. No necesita configuración.'),
+                self::textsSection('participate'),
                 self::styleSection(canHide: false),
             ]),
             Block::make('prizes')->label('Premios')->icon('heroicon-o-gift')->schema([
                 TextInput::make('title')->label('Título')->default('Premios'),
                 Textarea::make('text')->label('Texto')->rows(2),
+                self::textsSection('prizes'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
@@ -482,6 +481,7 @@ class CampaignForm
                     ->visible(fn (Get $get) => $get('layout') !== 'carousel'),
                 Select::make('ratio')->label('Forma de las fotos')->default('square')->selectablePlaceholder(false)
                     ->options(['square' => 'Cuadradas', 'landscape' => 'Horizontales (4:3)', 'portrait' => 'Verticales (3:4)', 'original' => 'Como vienen']),
+                self::textsSection('gallery'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
@@ -502,6 +502,7 @@ class CampaignForm
                 Select::make('size')->label('Tamaño')->default('md')->selectablePlaceholder(false)
                     ->options(['sm' => 'Chico', 'md' => 'Mediano', 'lg' => 'Grande']),
                 Toggle::make('grayscale')->label('En gris (se colorean al pasar el mouse)'),
+                self::textsSection('logos'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
@@ -520,12 +521,14 @@ class CampaignForm
                     ->itemLabel(fn (array $state) => ExtraBlocks::NETWORKS[$state['network'] ?? ''] ?? 'Red'),
                 Select::make('style')->label('Estilo')->default('icons')->selectablePlaceholder(false)
                     ->options(['icons' => 'Solo íconos', 'buttons' => 'Botones con el nombre']),
+                self::textsSection('social'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
             Block::make('faq')->label('Preguntas frecuentes')->icon('heroicon-o-question-mark-circle')->schema([
                 TextInput::make('title')->label('Título')->default('Preguntas frecuentes'),
                 Placeholder::make('faq_info')->hiddenLabel()->content('Las preguntas se editan más abajo, en «Preguntas frecuentes».'),
+                self::textsSection('faq'),
                 self::styleSection(),
                 self::hideToggle(),
             ]),
@@ -684,6 +687,48 @@ class CampaignForm
      * «Estilo de la sección» (data.style): fondo, ancho del fondo, espacio y pantallas donde se ve.
      * Sin cambios la sección queda como la diseñó la plantilla. Lo valida App\Landing\SectionStyle.
      */
+    /**
+     * Textos que la plantilla dibuja fijos en esta sección (etiquetas, lemas, notas).
+     * Vacío = el de la plantilla. Lo resuelve App\Landing\Texts.
+     */
+    private static function textsSection(string $type): Section
+    {
+        return Section::make('Textos de la sección')
+            ->description('Etiquetas y textos que pone la plantilla. Vacío: queda el de la plantilla. Algunas plantillas no muestran todos.')
+            ->icon('heroicon-o-language')
+            ->collapsible()
+            ->collapsed()
+            ->compact()
+            ->schema([
+                Group::make(collect(Texts::BLOCK[$type])->map(fn (array $field, string $key) => $key === 'tips'
+                    ? Textarea::make($key)->label($field[0])->placeholder($field[1])->rows(3)->maxLength(Texts::MAX_LENGTH)
+                    : TextInput::make($key)->label($field[0])->placeholder($field[1])->maxLength(Texts::MAX_LENGTH))->values()->all())
+                    ->statePath('texts'),
+            ]);
+    }
+
+    /**
+     * Textos generales de la landing (formulario, resultado, juego, encabezado y pie, bases),
+     * en branding.texts. Vacío = el de la plantilla.
+     */
+    private static function pageTextsSection(): Section
+    {
+        return Section::make('Textos de la página')
+            ->description('Formulario, resultado, juego, encabezado, pie y bases. Vacío: queda el texto de la plantilla. Podés usar {marca}, {campaña}, {fuente} y {fuentes}.')
+            ->icon('heroicon-o-language')
+            ->extraAttributes(['data-lpd-field' => 'texts'])
+            ->collapsible()
+            ->collapsed()
+            ->schema(collect(Texts::GLOBAL)->map(fn (array $fields, string $group) => Section::make($group)
+                ->collapsible()
+                ->collapsed()
+                ->compact()
+                ->schema(collect($fields)->map(fn (array $field, string $key) => TextInput::make("branding.texts.{$key}")
+                    ->label($field[0])
+                    ->placeholder($field[1])
+                    ->maxLength(Texts::MAX_LENGTH))->values()->all()))->values()->all());
+    }
+
     private static function styleSection(bool $canHide = true): Section
     {
         return Section::make('Estilo de la sección')
@@ -733,7 +778,7 @@ class CampaignForm
 
     /** Campos de cada bloque (los que no trae un contenido de ejemplo se agregan vacíos). */
     private const BLOCK_FIELDS = [
-        'hero' => ['title', 'subtitle', 'button', 'terms_button', 'image'],
+        'hero' => ['title', 'subtitle', 'image'],
         'countdown' => ['title', 'target'],
         'how_it_works' => ['title', 'steps'],
         'prizes' => ['title', 'text'],
@@ -759,6 +804,10 @@ class CampaignForm
             if ($block['type'] !== 'columns') {
                 $style = is_array($block['data']['style'] ?? null) ? $block['data']['style'] : [];
                 $block['data']['style'] = [...array_fill_keys(self::STYLE_FIELDS, null), ...$style];
+            }
+            if (isset(Texts::BLOCK[$block['type']])) {
+                $texts = is_array($block['data']['texts'] ?? null) ? $block['data']['texts'] : [];
+                $block['data']['texts'] = [...array_fill_keys(array_keys(Texts::BLOCK[$block['type']]), null), ...$texts];
             }
 
             return $block;

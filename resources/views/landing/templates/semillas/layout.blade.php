@@ -22,7 +22,7 @@
     <style>.lp-semillas { --ss-ink: {{ $ssInk }}; --ss-deep: {{ $ssDeep }}; --ss-accent: {{ $ssAccent }}; }</style>
 </head>
 <body class="lp lp-semillas">
-    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
+    @isset($registrationFields)<a href="#participar" class="lp-skip">{{ $tx('skip_link') }}</a>@endisset
 
     {{-- Peón de maní reutilizable (decoración). --}}
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -49,7 +49,7 @@
                     <span class="lp-brand-name">{{ $campaign->brand?->name }}</span>
                 @endif
             </a>
-            <a href="{{ route('campaign.show', $campaign) }}#participar" class="ss-header-cta">Participar</a>
+            <a href="{{ route('campaign.show', $campaign) }}#participar" class="ss-header-cta">{{ $tx('header_cta') }}</a>
         </div>
     </header>
 
@@ -63,7 +63,7 @@
             <div class="lp-container ss-footer-grid">
                 <span class="ss-footer-brand">{{ $campaign->brand?->name }}</span>
                 <nav class="ss-footer-links" aria-label="Enlaces legales">
-                    <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">Bases y condiciones</a>
+                    <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">{{ $tx('footer_terms') }}</a>
                     <span aria-hidden="true">·</span>
                     <span>{{ $campaign->name }}</span>
                 </nav>

@@ -2,7 +2,7 @@
 <section class="lp-section ss-steps-section ss-bleed ss-band">
     <div class="ss-band-inner">
         <div class="ss-head ss-head-center">
-            <p class="ss-kicker">Paso a paso</p>
+            <p class="ss-kicker">{{ $tx('kicker', 'Paso a paso', $data) }}</p>
             <h2 class="lp-h2">{{ $data['title'] ?? '¿Cómo participar?' }}</h2>
         </div>
         <ol class="lp-steps ss-steps">

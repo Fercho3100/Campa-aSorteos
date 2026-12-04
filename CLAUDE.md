@@ -233,6 +233,14 @@ enlaces solo http(s) (`www.x.com` → https), WhatsApp acepta un número (8 díg
 `libre/blocks`; el encabezado sale de `$tpl->partialView('section-head')` (cada plantilla tiene el suyo en
 `templates/{clave}/partials/`) y `$tpl->sectionClass` (clave `sectionClass` en `template.php`) da el ancho de la plantilla.
 Los logos no usan `loading="lazy"`: sin ancho propio (SVG), el navegador no llegaba a cargarlos en celular.
+**Textos editables:** ningún texto visible queda fijo en las plantillas. `App\Landing\Texts` (catálogo + resolución):
+textos generales (encabezado/pie, registro, participación, resultado, fechas y cuenta regresiva, juego, página de bases)
+en `branding.texts.{clave}` (panel «Textos de la página» del diseñador); textos de una sección (etiquetas, lemas, notas,
+consejos) en `content[i].data.texts.{clave}` (panel «Textos de la sección», según `Texts::BLOCK`). Vacío = el de la
+plantilla. En las vistas: `$tx('clave')` o `$tx('kicker', 'Premios', $data)` (lo comparte el composer de
+`AppServiceProvider`); listas con `$tx->lines()`. Marcadores `{marca}`, `{campaña}`, `{fuente}`, `{fuentes}` y los que
+pase la vista (`{nombre}`, `{fecha}`, `{inicio}`, `{fin}`). Siempre escapados; máximo 400 caracteres.
+**Regla para plantillas nuevas: todo texto visible va por `$tx`**, nunca literal. Tests: `LandingTextsTest`.
 Próximos pasos posibles: clic en la vista previa para editar un elemento suelto de columnas, ventana ampliada de la galería.
 
 **Marcas y usuarios (panel).** Ya no hace falta la consola salvo para el primer super admin (`promos:admin`).

@@ -6,10 +6,10 @@
         {{ $data['title'] ?? 'La promoción termina en' }}
     </p>
     <div class="lp-countdown-grid" role="timer" aria-live="off">
-        <div><strong x-text="d">–</strong><span>días</span></div>
-        <div><strong x-text="h">–</strong><span>horas</span></div>
-        <div><strong x-text="m">–</strong><span>min</span></div>
-        <div><strong x-text="s">–</strong><span>seg</span></div>
+        <div><strong x-text="d">–</strong><span>{{ $tx('cd_days') }}</span></div>
+        <div><strong x-text="h">–</strong><span>{{ $tx('cd_hours') }}</span></div>
+        <div><strong x-text="m">–</strong><span>{{ $tx('cd_minutes') }}</span></div>
+        <div><strong x-text="s">–</strong><span>{{ $tx('cd_seconds') }}</span></div>
     </div>
-    <noscript><p class="lp-muted">Hasta el {{ $target->timezone($campaign->timezone)->isoFormat('D [de] MMMM') }}</p></noscript>
+    <noscript><p class="lp-muted">{{ $tx('cd_until', null, null, ['fecha' => $target->timezone($campaign->timezone)->isoFormat('D [de] MMMM')]) }}</p></noscript>
 </section>

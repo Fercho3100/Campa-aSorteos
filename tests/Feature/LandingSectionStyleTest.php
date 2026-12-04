@@ -76,19 +76,4 @@ class LandingSectionStyleTest extends TestCase
         $this->assertStringContainsString('lp-styled lp-hide-mobile', $html);
         $this->assertStringNotContainsString('lp-hide-desktop', $html);
     }
-
-    public function test_hero_button_texts_are_editable_with_template_defaults(): void
-    {
-        foreach (array_keys(TemplateRegistry::all()) as $key) {
-            $c = $this->campaign(['template' => $key, 'content' => [
-                ['type' => 'hero', 'data' => ['title' => 'Hola', 'button' => 'Subí tu factura', 'terms_button' => 'Reglamento']],
-            ]]);
-            $this->get(route('campaign.show', $c))->assertOk()->assertSee('Subí tu factura');
-        }
-
-        $c = $this->campaign(['template' => 'semillas', 'content' => [
-            ['type' => 'hero', 'data' => ['title' => 'Hola', 'terms_button' => 'Reglamento']],
-        ]]);
-        $this->get(route('campaign.show', $c))->assertSee('Reglamento')->assertSee('¡Quiero participar!')->assertDontSee('Ver bases');
-    }
 }

@@ -4,7 +4,7 @@
     @include('landing.partials.head')
 </head>
 <body class="lp lp-fiesta">
-    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
+    @isset($registrationFields)<a href="#participar" class="lp-skip">{{ $tx('skip_link') }}</a>@endisset
     <header class="lp-header fi-header">
         <div class="fi-wrap fi-header-inner">
             <a href="{{ route('campaign.show', $campaign) }}" class="fi-brand">
@@ -14,7 +14,7 @@
                     <span class="lp-brand-name">{{ $campaign->brand?->name }}</span>
                 @endif
             </a>
-            <a href="{{ route('campaign.show', $campaign) }}#participar" class="fi-header-cta">Participá</a>
+            <a href="{{ route('campaign.show', $campaign) }}#participar" class="fi-header-cta">{{ $tx('header_cta', 'Participá') }}</a>
         </div>
     </header>
     <main class="fi-main">
@@ -24,10 +24,10 @@
         <div class="fi-wrap fi-footer-inner">
             <p class="fi-footer-brand">{{ $campaign->brand?->name }}</p>
             <nav class="fi-footer-links" aria-label="Enlaces legales">
-                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">Bases y condiciones</a>
-                <a href="{{ route('campaign.show', $campaign) }}#participar" class="lp-link">Participar</a>
+                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">{{ $tx('footer_terms') }}</a>
+                <a href="{{ route('campaign.show', $campaign) }}#participar" class="lp-link">{{ $tx('header_cta') }}</a>
             </nav>
-            <p class="fi-footer-note">{{ $campaign->name }} · Promoción válida en Costa Rica. Consultá las bases para ver la mecánica completa.</p>
+            <p class="fi-footer-note">{{ $campaign->name }} · {{ $tx('footer_note') }}</p>
         </div>
     </footer>
     @stack('scripts')

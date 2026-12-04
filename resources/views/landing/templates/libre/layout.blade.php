@@ -4,7 +4,7 @@
     @include('landing.partials.head')
 </head>
 <body class="lp lp-libre">
-    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
+    @isset($registrationFields)<a href="#participar" class="lp-skip">{{ $tx('skip_link') }}</a>@endisset
     <header class="lp-header">
         <div class="lp-container lp-header-inner lp-narrow">
             @if(!empty($campaign->branding['logo']))
@@ -18,7 +18,7 @@
         @yield('content')
     </main>
     <footer class="lp-footer lp-container lp-narrow">
-        <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">Bases y condiciones</a>
+        <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">{{ $tx('footer_terms') }}</a>
         <span>·</span>
         <span>{{ $campaign->brand?->name }}</span>
     </footer>

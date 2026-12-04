@@ -2,7 +2,7 @@
 @php($logos = \App\Landing\ExtraBlocks::logos($data))
 @if($logos['items'])
 <section class="lp-section lp-logos-section {{ $tpl->sectionClass }}">
-    @include($tpl->partialView('section-head'), ['kicker' => 'Dónde comprar', 'title' => $data['title'] ?? null, 'lead' => $data['text'] ?? null, 'center' => true])
+    @include($tpl->partialView('section-head'), ['kicker' => $tx('kicker', 'Dónde comprar', $data), 'title' => $data['title'] ?? null, 'lead' => $data['text'] ?? null, 'center' => true])
     <ul @class(['lp-logos', 'lp-logos-gray' => $logos['grayscale']]) style="--logo-h: {{ $logos['size'] }}">
         @foreach($logos['items'] as $logo)
             <li class="lp-logo-item">

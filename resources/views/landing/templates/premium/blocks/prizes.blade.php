@@ -5,11 +5,11 @@
     $top = $sorted->first();
     $rest = $sorted->slice(1);
     $roman = ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-    $qty = fn ($p) => $p->total_quantity === 1 ? 'Premio único' : number_format($p->total_quantity, 0, ',', '.').' premios';
+    $qty = fn ($p) => $p->total_quantity === 1 ? $tx('prize_single', 'Premio único') : number_format($p->total_quantity, 0, ',', '.').' '.$tx('prize_many');
 @endphp
 <section id="premios" class="lp-section pm-section pm-prizes">
     <header class="pm-head">
-        <p class="pm-eyebrow"><span>Los premios</span></p>
+        <p class="pm-eyebrow"><span>{{ $tx('kicker', 'Los premios', $data) }}</span></p>
         <h2 class="lp-h2">{{ $data['title'] ?? 'Premios' }}</h2>
         @if(!empty($data['text']))<p class="lp-muted pm-head-text">{{ $data['text'] }}</p>@endif
     </header>
@@ -29,7 +29,7 @@
             @endif
         </div>
         <div class="pm-feature-body">
-            <p class="pm-kicker">El premio mayor</p>
+            <p class="pm-kicker">{{ $tx('top_prize', 'El premio mayor', $data) }}</p>
             <h3 class="pm-feature-name">{{ $top->name }}</h3>
             @if($top->description)<p class="pm-feature-desc">{{ $top->description }}</p>@endif
             <p class="pm-qty">{{ $qty($top) }}</p>

@@ -7,17 +7,17 @@
     @if($campaign->isOpen())
     <aside class="ss-aside" aria-label="Antes de empezar">
         <svg class="ss-aside-peanut" viewBox="0 0 40 68" aria-hidden="true"><use href="#ss-peanut"/></svg>
-        <h2 class="lp-h3">{{ $byCode ? 'Tené tu empaque a mano' : 'Tené tu factura a mano' }}</h2>
+        <h2 class="lp-h3">{{ $tx('aside_title', $byCode ? 'Tené tu empaque a mano' : 'Tené tu factura a mano', $data) }}</h2>
         <ul class="ss-checklist">
-            @if($byCode)
-                <li>El código viene impreso en el empaque.</li>
-            @else
-                <li>Tomale una foto donde se lean el número, la fecha y el comercio.</li>
-            @endif
-            <li>Te registrás una sola vez; después solo ingresás {{ $byCode ? 'códigos' : 'facturas' }}.</li>
-            <li>El resultado se define al instante y te llega por correo.</li>
+            @foreach($tx->lines('tips', [
+                $byCode ? 'El código viene impreso en el empaque.' : 'Tomale una foto donde se lean el número, la fecha y el comercio.',
+                'Te registrás una sola vez; después solo ingresás '.($byCode ? 'códigos' : 'facturas').'.',
+                'El resultado se define al instante y te llega por correo.',
+            ], $data) as $tip)
+                <li>{{ $tip }}</li>
+            @endforeach
         </ul>
-        <p class="ss-aside-note">Usamos tus datos para gestionar esta promoción. Solo te escribimos con novedades si lo autorizás.</p>
+        <p class="ss-aside-note">{{ $tx('privacy', 'Usamos tus datos para gestionar esta promoción. Solo te escribimos con novedades si lo autorizás.', $data) }}</p>
     </aside>
     @endif
 </section>

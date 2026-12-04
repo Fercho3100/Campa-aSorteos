@@ -1,6 +1,6 @@
 <section class="fi-section fi-wide fi-how">
     <header class="fi-head">
-        <span class="fi-sticker">Cómo participar</span>
+        <span class="fi-sticker">{{ $tx('kicker', 'Cómo participar', $data) }}</span>
         <h2 class="lp-h2">{{ $data['title'] ?? '¿Cómo participar?' }}</h2>
     </header>
     <ol class="lp-steps fi-steps">

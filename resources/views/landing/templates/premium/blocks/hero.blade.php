@@ -52,7 +52,7 @@
         @if(!empty($data['subtitle']))<p class="lp-lead pm-hero-lead">{{ $data['subtitle'] }}</p>@endif
         @include('landing.partials.dates')
         <div class="pm-hero-actions">
-            <a href="#participar" class="lp-btn pm-btn-shine">{{ filled($data['button'] ?? null) ? $data['button'] : 'Quiero participar' }}</a>
+            <a href="#participar" class="lp-btn pm-btn-shine">{{ $tx('button', 'Quiero participar', $data) }}</a>
         </div>
     </div>
 </section>

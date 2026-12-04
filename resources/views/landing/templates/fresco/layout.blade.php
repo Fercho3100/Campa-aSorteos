@@ -30,7 +30,7 @@
     <style>.lp-fresco { --fr-accent: {{ $frAccent }}; --fr-accent-w: {{ $frAccentOnWhite }}; }</style>
 </head>
 <body class="lp lp-fresco">
-    @isset($registrationFields)<a href="#participar" class="lp-skip">Ir al formulario</a>@endisset
+    @isset($registrationFields)<a href="#participar" class="lp-skip">{{ $tx('skip_link') }}</a>@endisset
 
     {{-- Fondo: "cielo" degradado con formas orgánicas (solo decoración). --}}
     <div class="fr-sky" aria-hidden="true">
@@ -51,7 +51,7 @@
                     <span class="lp-brand-name">{{ $campaign->brand?->name }}</span>
                 @endif
             </a>
-            <a href="{{ route('campaign.show', $campaign) }}#participar" class="fr-header-cta">Participar</a>
+            <a href="{{ route('campaign.show', $campaign) }}#participar" class="fr-header-cta">{{ $tx('header_cta') }}</a>
         </div>
     </header>
 
@@ -64,7 +64,7 @@
         <div class="lp-container fr-footer-inner">
             <span class="fr-footer-brand">{{ $campaign->brand?->name }}</span>
             <nav class="fr-footer-links" aria-label="Enlaces legales">
-                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">Bases y condiciones</a>
+                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-link">{{ $tx('footer_terms') }}</a>
                 <span aria-hidden="true">·</span>
                 <span>{{ $campaign->name }}</span>
             </nav>
@@ -73,7 +73,7 @@
     @isset($registrationFields)
         @if($campaign->isOpen())
             {{-- Atajo fijo en celular: se oculta solo cuando el formulario está a la vista (CSS, sin JS). --}}
-            <a href="#participar" class="lp-btn fr-float-cta" aria-hidden="true" tabindex="-1">¡Quiero participar!</a>
+            <a href="#participar" class="lp-btn fr-float-cta" aria-hidden="true" tabindex="-1">{{ $tx('float_cta') }}</a>
         @endif
     @endisset
     @stack('scripts')

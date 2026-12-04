@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\InvoiceOcr;
 use App\Landing\TemplateRegistry;
+use App\Landing\Texts;
 use App\Landing\Theme;
 use App\Services\Ocr\NullOcr;
 use App\Services\Ocr\TesseractOcr;
@@ -48,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['landing.show', 'landing.result', 'landing.terms'], function ($view) {
             $campaign = $view->getData()['campaign'];
             $tpl = $view->getData()['tpl'] ?? TemplateRegistry::for($campaign);
-            $view->with(['tpl' => $tpl, 'theme' => Theme::for($campaign, $tpl)]);
+            $view->with(['tpl' => $tpl, 'theme' => Theme::for($campaign, $tpl), 'tx' => Texts::for($campaign)]);
         });
     }
 }

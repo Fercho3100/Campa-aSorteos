@@ -5,16 +5,16 @@
 <section class="lp-hero ss-hero ss-bleed {{ $image ? 'ss-hero--image' : '' }}">
     <div class="ss-hero-inner">
         <div class="ss-hero-copy">
-            <p class="ss-eyebrow">Promoción {{ $campaign->brand?->name }}</p>
+            <p class="ss-eyebrow">{{ $tx('eyebrow', 'Promoción {marca}', $data) }}</p>
             <h1 class="lp-h1">{{ $data['title'] ?? $campaign->name }}</h1>
             <svg class="ss-swoosh" viewBox="0 0 240 18" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13C60 3 150 2 236 9" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
             @if(!empty($data['subtitle']))<p class="lp-lead">{{ $data['subtitle'] }}</p>@endif
             <div class="ss-hero-actions">
                 <a href="#participar" class="lp-btn ss-btn-light">
-                    {{ filled($data['button'] ?? null) ? $data['button'] : '¡Quiero participar!' }}
+                    {{ $tx('button', '¡Quiero participar!', $data) }}
                     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 4v12m0 0 5-5m-5 5-5-5"/></svg>
                 </a>
-                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-btn ss-btn-ghost">{{ filled($data['terms_button'] ?? null) ? $data['terms_button'] : 'Ver bases' }}</a>
+                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-btn ss-btn-ghost">{{ $tx('terms_button', 'Ver bases', $data) }}</a>
             </div>
             <div class="ss-hero-dates">@include('landing.partials.dates')</div>
         </div>
@@ -39,9 +39,9 @@
                     <rect x="56" y="162" width="152" height="112" rx="18" fill="#ffffff"/>
                     <rect x="56" y="232" width="152" height="42" rx="0" fill="#c8102e"/>
                     <path d="M56 232h152v24c0 10-8 18-18 18H74c-10 0-18-8-18-18Z" fill="#c8102e"/>
-                    <text x="132" y="200" text-anchor="middle" class="ss-jar-brand">¡Premios!</text>
-                    <text x="132" y="222" text-anchor="middle" class="ss-jar-sub">en cada bocadito</text>
-                    <text x="132" y="259" text-anchor="middle" class="ss-jar-label">Raspá · Girá · Ganá</text>
+                    <text x="132" y="200" text-anchor="middle" class="ss-jar-brand">{{ $tx('badge', '¡Premios!', $data) }}</text>
+                    <text x="132" y="222" text-anchor="middle" class="ss-jar-sub">{{ $tx('badge_sub', 'en cada bocadito', $data) }}</text>
+                    <text x="132" y="259" text-anchor="middle" class="ss-jar-label">{{ $tx('tagline', 'Raspá · Girá · Ganá', $data) }}</text>
                     <rect x="46" y="82" width="172" height="220" rx="38" fill="none" stroke="#ffffff" stroke-opacity=".9" stroke-width="3"/>
                     <path d="M70 100v180" stroke="#ffffff" stroke-opacity=".6" stroke-width="8" stroke-linecap="round"/>
                 </svg>
@@ -52,13 +52,13 @@
             @if($topPrize)
                 <div class="ss-chip ss-chip-a">
                     <span class="ss-chip-icon">★</span>
-                    <span><small>Premio mayor</small>{{ $topPrize->name }}</span>
+                    <span><small>{{ $tx('top_prize', 'Premio mayor', $data) }}</small>{{ $topPrize->name }}</span>
                 </div>
             @endif
             @if($totalPrizes > 0)
                 <div class="ss-chip ss-chip-b">
                     <strong>{{ number_format($totalPrizes, 0, ',', '.') }}</strong>
-                    <span>{{ $totalPrizes === 1 ? 'premio' : 'premios' }}</span>
+                    <span>{{ $totalPrizes === 1 ? $tx('prize_one') : $tx('prize_many') }}</span>
                 </div>
             @endif
         </div>

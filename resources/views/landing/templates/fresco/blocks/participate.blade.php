@@ -25,19 +25,19 @@
                 </svg>
             @endif
         </div>
-        <h2 class="lp-h3">{{ $byCode ? 'Tené tu empaque a mano' : 'Tené tu factura a mano' }}</h2>
+        <h2 class="lp-h3">{{ $tx('aside_title', $byCode ? 'Tené tu empaque a mano' : 'Tené tu factura a mano', $data) }}</h2>
         <ul class="fr-checklist">
-            @if($byCode)
-                <li>El código viene impreso dentro del empaque.</li>
-            @else
-                <li>Tomale una foto donde se lean el número, la fecha y el comercio.</li>
-            @endif
-            <li>Te registrás una sola vez; después solo ingresás {{ $byCode ? 'códigos' : 'facturas' }}.</li>
-            <li>El resultado se define al instante y te llega por correo.</li>
+            @foreach($tx->lines('tips', [
+                $byCode ? 'El código viene impreso dentro del empaque.' : 'Tomale una foto donde se lean el número, la fecha y el comercio.',
+                'Te registrás una sola vez; después solo ingresás '.($byCode ? 'códigos' : 'facturas').'.',
+                'El resultado se define al instante y te llega por correo.',
+            ], $data) as $tip)
+                <li>{{ $tip }}</li>
+            @endforeach
         </ul>
         <p class="fr-aside-note">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Usamos tus datos para gestionar esta promoción. Solo te escribimos con novedades si lo autorizás.
+            {{ $tx('privacy', 'Usamos tus datos para gestionar esta promoción. Solo te escribimos con novedades si lo autorizás.', $data) }}
         </p>
     </aside>
     @endif

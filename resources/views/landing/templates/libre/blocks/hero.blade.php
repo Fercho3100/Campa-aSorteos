@@ -7,8 +7,8 @@
     @if(!empty($data['subtitle']))<p class="lp-lead">{{ $data['subtitle'] }}</p>@endif
     @if($campaign->prizes->isNotEmpty())
         @php($top = $campaign->prizes->sortBy('total_quantity')->first())
-        <p class="lp-hero-prizes">🎁 {{ number_format($campaign->prizes->sum('total_quantity'), 0, ',', '.') }} premios · Premio mayor: <strong>{{ $top->name }}</strong></p>
+        <p class="lp-hero-prizes">🎁 {{ number_format($campaign->prizes->sum('total_quantity'), 0, ',', '.') }} {{ $tx('prize_many') }} · {{ $tx('top_prize', 'Premio mayor', $data) }}: <strong>{{ $top->name }}</strong></p>
     @endif
     @include('landing.partials.dates')
-    <a href="#participar" class="lp-btn">{{ filled($data['button'] ?? null) ? $data['button'] : '¡Quiero participar!' }}</a>
+    <a href="#participar" class="lp-btn">{{ $tx('button', '¡Quiero participar!', $data) }}</a>
 </section>

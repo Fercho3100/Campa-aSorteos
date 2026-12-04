@@ -2,7 +2,7 @@
 @php($social = \App\Landing\ExtraBlocks::social($data))
 @if($social['items'])
 <section class="lp-section lp-social-section {{ $tpl->sectionClass }}">
-    @include($tpl->partialView('section-head'), ['kicker' => 'Redes', 'title' => $data['title'] ?? null, 'lead' => $data['text'] ?? null, 'center' => true])
+    @include($tpl->partialView('section-head'), ['kicker' => $tx('kicker', 'Redes', $data), 'title' => $data['title'] ?? null, 'lead' => $data['text'] ?? null, 'center' => true])
     <ul class="lp-social lp-social-{{ $social['style'] }}">
         @foreach($social['items'] as $link)
             <li>
