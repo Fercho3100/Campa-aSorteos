@@ -10,5 +10,5 @@
         <p class="lp-hero-prizes">🎁 {{ number_format($campaign->prizes->sum('total_quantity'), 0, ',', '.') }} premios · Premio mayor: <strong>{{ $top->name }}</strong></p>
     @endif
     @include('landing.partials.dates')
-    <a href="#participar" class="lp-btn">¡Quiero participar!</a>
+    <a href="#participar" class="lp-btn">{{ filled($data['button'] ?? null) ? $data['button'] : '¡Quiero participar!' }}</a>
 </section>

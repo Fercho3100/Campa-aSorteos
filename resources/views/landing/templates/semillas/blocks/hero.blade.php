@@ -11,10 +11,10 @@
             @if(!empty($data['subtitle']))<p class="lp-lead">{{ $data['subtitle'] }}</p>@endif
             <div class="ss-hero-actions">
                 <a href="#participar" class="lp-btn ss-btn-light">
-                    ¡Quiero participar!
+                    {{ filled($data['button'] ?? null) ? $data['button'] : '¡Quiero participar!' }}
                     <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M10 4v12m0 0 5-5m-5 5-5-5"/></svg>
                 </a>
-                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-btn ss-btn-ghost">Ver bases</a>
+                <a href="{{ route('campaign.terms', $campaign) }}" class="lp-btn ss-btn-ghost">{{ filled($data['terms_button'] ?? null) ? $data['terms_button'] : 'Ver bases' }}</a>
             </div>
             <div class="ss-hero-dates">@include('landing.partials.dates')</div>
         </div>

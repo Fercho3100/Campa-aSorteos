@@ -39,6 +39,7 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -407,6 +408,12 @@ class CampaignForm
             Block::make('hero')->label('Portada')->icon('heroicon-o-photo')->schema([
                 TextInput::make('title')->label('Título')->required()->maxLength(90),
                 Textarea::make('subtitle')->label('Subtítulo')->rows(2)->maxLength(200),
+                Grid::make(2)->schema([
+                    TextInput::make('button')->label('Texto del botón para participar')->maxLength(40)
+                        ->placeholder('¡Quiero participar!')->helperText('Vacío: el texto de la plantilla.'),
+                    TextInput::make('terms_button')->label('Texto del botón de bases')->maxLength(40)
+                        ->placeholder('Ver bases')->helperText('Solo en las plantillas que lo muestran (Semillas).'),
+                ]),
                 $image('image', 'Imagen (opcional)'),
                 self::styleSection(),
                 self::hideToggle(),
@@ -726,7 +733,7 @@ class CampaignForm
 
     /** Campos de cada bloque (los que no trae un contenido de ejemplo se agregan vacíos). */
     private const BLOCK_FIELDS = [
-        'hero' => ['title', 'subtitle', 'image'],
+        'hero' => ['title', 'subtitle', 'button', 'terms_button', 'image'],
         'countdown' => ['title', 'target'],
         'how_it_works' => ['title', 'steps'],
         'prizes' => ['title', 'text'],

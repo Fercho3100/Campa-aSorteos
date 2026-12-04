@@ -11,7 +11,7 @@
             @if(!empty($data['subtitle']))<p class="lp-lead fi-hero-lead">{{ $data['subtitle'] }}</p>@endif
             <div class="fi-hero-actions">
                 <a href="#participar" class="lp-btn fi-btn-hero">
-                    ¡Quiero participar!
+                    {{ filled($data['button'] ?? null) ? $data['button'] : '¡Quiero participar!' }}
                     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
                 </a>
                 @include('landing.partials.dates')
