@@ -694,7 +694,7 @@ class CampaignForm
     private static function textsSection(string $type): Section
     {
         return Section::make('Textos de la sección')
-            ->description('Etiquetas y textos que pone la plantilla. Vacío: queda el de la plantilla. Algunas plantillas no muestran todos.')
+            ->description('Tocá un campo y se resalta en azul en la vista previa (o tocá el texto en la vista previa). Vacío: queda el de la plantilla.')
             ->icon('heroicon-o-language')
             ->collapsible()
             ->collapsed()
@@ -714,7 +714,7 @@ class CampaignForm
     private static function pageTextsSection(): Section
     {
         return Section::make('Textos de la página')
-            ->description('Formulario, resultado, juego, encabezado, pie y bases. Vacío: queda el texto de la plantilla. Podés usar {marca}, {campaña}, {fuente} y {fuentes}.')
+            ->description('Formulario, resultado, juego, encabezado, pie y bases. Tocá un campo y se resalta en azul en la vista previa (cambia de pantalla si hace falta). Vacío: queda el de la plantilla. Podés usar {marca}, {campaña}, {fuente} y {fuentes}.')
             ->icon('heroicon-o-language')
             ->extraAttributes(['data-lpd-field' => 'texts'])
             ->collapsible()

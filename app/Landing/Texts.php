@@ -148,14 +148,66 @@ final class Texts
     /** @var array<string, string> */
     private array $overrides;
 
-    public function __construct(private readonly Campaign $campaign)
+    /** Caracteres invisibles para marcar textos en la vista previa del diseñador (ver marker()). */
+    private const MARK_START = "\u{2063}";
+
+    private const MARK_END = "\u{2064}";
+
+    private const MARK_DIGITS = ["\u{200B}", "\u{200C}", "\u{200D}", "\u{2060}"];
+
+    /**
+     * @param  bool  $marked  Solo dentro del diseñador: cada texto lleva al final una marca invisible
+     *                        con su clave, para resaltarlo al editar su campo y abrir el campo al tocarlo.
+     */
+    public function __construct(private readonly Campaign $campaign, private readonly bool $marked = false)
     {
         $this->overrides = self::clean($campaign->branding['texts'] ?? []);
     }
 
-    public static function for(Campaign $campaign): self
+    public static function for(Campaign $campaign, bool $marked = false): self
     {
-        return new self($campaign);
+        return new self($campaign, $marked);
+    }
+
+    /**
+     * Marca invisible: U+2063, la clave en base 4 con caracteres de ancho cero (4 por byte), U+2064.
+     * El script del diseñador (partials/head) la lee, la quita del texto y anota data-lp-text en el elemento.
+     * «p:clave» = texto de la página; «b:clave» = texto de la sección.
+     */
+    public static function marker(string $id): string
+    {
+        $out = self::MARK_START;
+        foreach (str_split($id) as $char) {
+            $byte = ord($char);
+            for ($shift = 6; $shift >= 0; $shift -= 2) {
+                $out .= self::MARK_DIGITS[($byte >> $shift) & 3];
+            }
+        }
+
+        return $out.self::MARK_END;
+    }
+
+    /** Nombre de cada campo, para la etiqueta que se ve al pasar el mouse en la vista previa. */
+    public static function labels(): array
+    {
+        $labels = [];
+        foreach (self::GLOBAL as $group => $fields) {
+            foreach ($fields as $key => $field) {
+                $labels['p:'.$key] = $field[0].' ('.mb_strtolower($group).')';
+            }
+        }
+        foreach (self::BLOCK as $fields) {
+            foreach ($fields as $key => $field) {
+                $labels['b:'.$key] ??= $field[0];
+            }
+        }
+
+        return $labels;
+    }
+
+    private function mark(string $text, string $key, ?array $data): string
+    {
+        return $this->marked ? $text.self::marker(($data === null ? 'p:' : 'b:').$key) : $text;
     }
 
     /**
@@ -166,18 +218,18 @@ final class Texts
     {
         $own = $data === null ? ($this->overrides[$key] ?? null) : (self::clean($data['texts'] ?? [])[$key] ?? null);
 
-        return $this->fill($own ?? $default ?? self::globalDefault($key) ?? '', $vars);
+        return $this->mark($this->fill($own ?? $default ?? self::globalDefault($key) ?? '', $vars), $key, $data);
     }
 
     /** Lista (p. ej. consejos): una línea por elemento. */
     public function lines(string $key, array $default, ?array $data = null, array $vars = []): array
     {
         $own = $data === null ? ($this->overrides[$key] ?? null) : (self::clean($data['texts'] ?? [])[$key] ?? null);
-        if ($own === null) {
-            return $default;
-        }
+        $lines = $own === null
+            ? $default
+            : array_values(array_filter(array_map(fn ($l) => $this->fill(trim($l), $vars), preg_split('/\R/', $own)), 'strlen'));
 
-        return array_values(array_filter(array_map(fn ($l) => $this->fill(trim($l), $vars), preg_split('/\R/', $own)), 'strlen'));
+        return array_map(fn ($line) => $this->mark($line, $key, $data), $lines);
     }
 
     /** ¿La marca escribió su propio texto? (para decidir si mostrar algo que la plantilla no tiene) */

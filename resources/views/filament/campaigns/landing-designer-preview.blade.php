@@ -35,10 +35,69 @@
                 try { next.contentWindow.scrollTo(0, y) } catch (e) {}
                 this.active = 1 - this.active
                 this.loading = false
+                if (this.pending) { this.send(this.pending); this.pending = null }
             }
             next.src = this.src()
         },
         hint: '',
+        pending: null,
+        send(msg) {
+            if (this.loading) { this.pending = msg; return }
+            this.frame(this.active).contentWindow?.postMessage(msg, location.origin)
+        },
+        // Campo de texto del formulario ↔ texto en la vista previa (ver Texts::marker y partials/head).
+        modelOf(el) {
+            for (const a of el?.attributes ?? []) if (a.name.startsWith('wire:model')) return a.value
+            return null
+        },
+        textField(el) {
+            const model = this.modelOf(el)
+            let m = model?.match(/^data\.branding\.texts\.(\w+)$/)
+            if (m) return { key: 'p:' + m[1], index: null }
+            m = model?.match(/^data\.content\.([^.]+)\.data\.texts\.(\w+)$/)
+            if (m) return { key: 'b:' + m[2], index: Object.keys(this.$wire.data?.content ?? {}).indexOf(m[1]) }
+            return null
+        },
+        // Pantalla de la vista previa donde aparece cada texto general.
+        screenFor(key) {
+            const k = key.slice(2)
+            if (/^(won_|copy|copied|claim_label|game_)/.test(k)) return 'gana'
+            if (/^(lost_|again_button)/.test(k)) return 'pierde'
+            if (/^terms_(title|empty|back)$/.test(k)) return 'bases'
+            if (/^(greeting|label_(code|invoice|photo|date|amount|store)|code_hint|photo_|invoice_more|participate_button)/.test(k)) return 'participar'
+            if (/^(register_|label_(name|id|email|phone)|id_hint|required_hint|optional|accept_terms|read_terms|marketing)/.test(k)) return 'inicio'
+            return null
+        },
+        highlight(field, scroll) {
+            if (!field || field.index === -1) return
+            // Las secciones están en Inicio y Formulario; los textos generales, en su pantalla.
+            const screen = field.key.startsWith('p:') ? this.screenFor(field.key) : (['gana', 'pierde', 'bases'].includes(this.screen) ? 'inicio' : null)
+            if (scroll && screen && screen !== this.screen) { this.screen = screen; this.pending = { type: 'lp-designer-highlight', ...field, scroll } ; return }
+            this.send({ type: 'lp-designer-highlight', ...field, scroll })
+        },
+        // Clic en un texto de la vista previa → abrir y enfocar su campo.
+        openField({ key, index }) {
+            const name = key.slice(2)
+            const uuid = index !== null ? Object.keys(this.$wire.data?.content ?? {})[index] : null
+            const model = key.startsWith('p:') ? `data.branding.texts.${name}` : (uuid ? `data.content.${uuid}.data.texts.${name}` : null)
+            const input = model && [...document.querySelectorAll('input, textarea')].find((el) => this.modelOf(el) === model)
+            if (!input) {
+                this.hint = 'Este texto se edita en su sección: tocá la sección en la vista previa y abrí «Textos de la sección».'
+                return
+            }
+            this.hint = ''
+            for (let n = input; n; n = n.parentElement) {
+                const d = n._x_dataStack && window.Alpine?.$data(n)
+                if (d && d.isCollapsed === true) d.isCollapsed = false
+            }
+            setTimeout(() => {
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                input.focus({ preventScroll: true })
+                const wrap = input.closest('.fi-fo-field') ?? input
+                wrap.classList.remove('lpd-flash'); void wrap.offsetWidth; wrap.classList.add('lpd-flash')
+                setTimeout(() => wrap.classList.remove('lpd-flash'), 1800)
+            }, 250)
+        },
         // Clic en una sección de la vista previa → abrir esa sección del formulario.
         select({ index, blockType }) {
             this.hint = ''
@@ -63,7 +122,21 @@
         },
         init() {
             window.addEventListener('message', (e) => {
-                if (e.origin === location.origin && e.data?.type === 'lp-designer-select') this.select(e.data)
+                if (e.origin !== location.origin) return
+                if (e.data?.type === 'lp-designer-select') this.select(e.data)
+                if (e.data?.type === 'lp-designer-text-select') this.openField(e.data)
+                if (e.data?.type === 'lp-designer-text-found') {
+                    this.hint = e.data.found ? '' : 'Este texto no aparece en esta pantalla con la plantilla elegida (algunas plantillas no muestran todos los textos).'
+                }
+            })
+            // Tocar o pasar el mouse por un campo de texto lo resalta en la vista previa.
+            document.addEventListener('focusin', (e) => this.highlight(this.textField(e.target), true))
+            let hoverTimer
+            document.addEventListener('mouseover', (e) => {
+                const input = e.target.closest?.('.fi-fo-field')?.querySelector('input, textarea')
+                const field = input && this.textField(input)
+                clearTimeout(hoverTimer)
+                if (field && document.activeElement !== input) hoverTimer = setTimeout(() => this.highlight(field, false), 150)
             })
             new ResizeObserver(([e]) => { this.stageW = e.contentRect.width; this.stageH = e.contentRect.height }).observe(this.$refs.stage)
             this.frame(0).src = this.src()
@@ -121,7 +194,7 @@
         <span class="lpd-muted" x-text="(loading ? 'Actualizando…' : 'Sin publicar') + (scale < 1 ? ` · ${Math.round(scale * 100)} %` : '')">Sin publicar</span>
     </div>
 
-    <p class="lpd-tip">Tocá una sección de la vista previa para editarla.</p>
+    <p class="lpd-tip">Tocá una sección o un texto de la vista previa para editarlo. Al tocar un campo de texto, se resalta en azul acá.</p>
     <p class="lpd-hint" x-show="hint" x-text="hint" x-cloak role="status"></p>
 
     <div class="lpd-stage" x-ref="stage">

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Landing\TemplateRegistry;
 use App\Landing\Texts;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\BuildsCampaigns;
 use Tests\TestCase;
@@ -92,5 +93,31 @@ class LandingTextsTest extends TestCase
     {
         $keys = collect(Texts::GLOBAL)->flatMap(fn ($g) => array_keys($g));
         $this->assertSame($keys->count(), $keys->unique()->count());
+    }
+
+    /** En el diseñador cada texto lleva su marca invisible (para resaltarlo/abrir su campo); en lo público, nunca. */
+    public function test_designer_preview_marks_texts_and_public_page_does_not(): void
+    {
+        $c = $this->campaign(['template' => 'semillas', 'content' => [['type' => 'hero', 'data' => ['title' => 'Hola']]]]);
+        $user = User::factory()->create();
+        $user->brands()->attach($c->brand_id);
+
+        $this->get(route('campaign.show', $c))->assertOk()->assertDontSee("\u{2063}", false);
+
+        $html = $this->actingAs($user)->get(route('landing.campaign-preview', [$c, 'inicio']).'?embed=1')->assertOk()->getContent();
+        $this->assertStringContainsString('¡Quiero participar!'.Texts::marker('b:button'), $html);
+        $this->assertStringContainsString(Texts::marker('p:header_cta'), $html);
+        $this->assertArrayHasKey('b:kicker', Texts::labels());
+    }
+
+    public function test_marker_is_invisible_and_decodable(): void
+    {
+        $marker = Texts::marker('p:register_title');
+
+        $this->assertMatchesRegularExpression('/^\x{2063}[\x{200B}\x{200C}\x{200D}\x{2060}]+\x{2064}$/u', $marker);
+        $digits = ["\u{200B}" => 0, "\u{200C}" => 1, "\u{200D}" => 2, "\u{2060}" => 3];
+        $chars = mb_str_split(mb_substr($marker, 1, -1));
+        $decoded = implode('', array_map(fn ($q) => chr(($digits[$q[0]] << 6) | ($digits[$q[1]] << 4) | ($digits[$q[2]] << 2) | $digits[$q[3]]), array_chunk($chars, 4)));
+        $this->assertSame('p:register_title', $decoded);
     }
 }

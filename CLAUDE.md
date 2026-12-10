@@ -241,6 +241,12 @@ plantilla. En las vistas: `$tx('clave')` o `$tx('kicker', 'Premios', $data)` (lo
 `AppServiceProvider`); listas con `$tx->lines()`. Marcadores `{marca}`, `{campaña}`, `{fuente}`, `{fuentes}` y los que
 pase la vista (`{nombre}`, `{fecha}`, `{inicio}`, `{fin}`). Siempre escapados; máximo 400 caracteres.
 **Regla para plantillas nuevas: todo texto visible va por `$tx`**, nunca literal. Tests: `LandingTextsTest`.
+**Texto ↔ campo en el diseñador:** solo en `embed`, `Texts` agrega a cada texto una marca invisible (U+2063 + clave
+`p:clave`/`b:clave` en caracteres de ancho cero + U+2064); el script de `partials/head` la quita y pone `data-lp-text`.
+Al enfocar/pasar sobre un campo, el panel envía `lp-designer-highlight` (cambia de pantalla con `screenFor()` si hace
+falta; el iframe salta la animación del juego si el texto está oculto) y el iframe responde `lp-designer-text-found`.
+Tocar un texto en la vista previa envía `lp-designer-text-select` → el panel expande secciones y enfoca el campo.
+La página pública nunca lleva marcas.
 Próximos pasos posibles: clic en la vista previa para editar un elemento suelto de columnas, ventana ampliada de la galería.
 
 **Marcas y usuarios (panel).** Ya no hace falta la consola salvo para el primer super admin (`promos:admin`).

@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['landing.show', 'landing.result', 'landing.terms'], function ($view) {
             $campaign = $view->getData()['campaign'];
             $tpl = $view->getData()['tpl'] ?? TemplateRegistry::for($campaign);
-            $view->with(['tpl' => $tpl, 'theme' => Theme::for($campaign, $tpl), 'tx' => Texts::for($campaign)]);
+            $view->with(['tpl' => $tpl, 'theme' => Theme::for($campaign, $tpl), 'tx' => Texts::for($campaign, marked: (bool) (View::shared('designerEmbed') ?? false))]);
         });
     }
 }
