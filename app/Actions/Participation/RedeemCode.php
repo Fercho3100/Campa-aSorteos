@@ -35,6 +35,12 @@ class RedeemCode
             }
 
             $result = DB::transaction(function () use ($campaign, $participant, $code, $answers, $ip, $method) {
+                // Orden de locks: participante → código → cupo → premio. El participante va PRIMERO:
+                // guardar codes.participant_id toma un FOR KEY SHARE sobre el participante, y si dos
+                // transacciones de la misma persona lo bloqueaban después (en RecordEntry) se producía
+                // un deadlock en PostgreSQL (encontrado con tests/Concurrency).
+                Participant::query()->whereKey($participant->id)->lockForUpdate()->first();
+
                 $row = Code::query()
                     ->where('campaign_id', $campaign->id)
                     ->where('code', $code)

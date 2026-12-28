@@ -1,30 +1,31 @@
-@extends('landing.layout')
+@extends($tpl->layout())
 
-{{-- TODO(fase 3): animación de tómbola antes de revelar el resultado. El resultado YA está decidido en servidor; la animación solo lo presenta. --}}
+{{--
+    El resultado YA está decidido y guardado en el servidor (Invariante 3). El juego
+    solo lo presenta: recibe 'won' / 'lost' y anima hasta mostrar la tarjeta de resultado.
+    Sin JavaScript se ve la tarjeta directamente.
+--}}
 @section('content')
-    <section class="bg-white rounded-2xl p-6 shadow-sm text-center space-y-4">
-        @switch($entry->result)
-            @case(\App\Enums\EntryResult::Won)
-                <p class="text-4xl">🎉</p>
-                <h1 class="text-2xl font-bold text-brand">¡Ganaste {{ $entry->award?->prize?->name }}!</h1>
-                <p>Tu comprobante:</p>
-                <p class="text-2xl font-mono tracking-widest bg-zinc-100 rounded-xl py-3">{{ $entry->award?->voucher_code }}</p>
-                @if($entry->invoice)
-                    <p class="text-sm text-zinc-600">Tu premio queda sujeto a la revisión de la factura. Te avisaremos por correo.</p>
-                @endif
-                @if($campaign->claim_instructions)
-                    <div class="text-left text-sm text-zinc-700">{!! nl2br(e($campaign->claim_instructions)) !!}</div>
-                @endif
-                @break
-            @case(\App\Enums\EntryResult::PendingDraw)
-                <h1 class="text-2xl font-bold">¡Tu participación quedó registrada!</h1>
-                <p>El sorteo se realizará el {{ $campaign->draw_at?->timezone($campaign->timezone)->isoFormat('D [de] MMMM [a las] h:mm a') }}.</p>
-                @break
-            @default
-                <h1 class="text-2xl font-bold">Esta vez no ganaste</h1>
-                <p>Seguí participando con otra compra.</p>
-        @endswitch
+    @if(($preview ?? false) && ! ($hideBanner ?? false))
+        <p class="lp-notice">
+            Vista previa del juego «{{ $game }}» con resultado «{{ $entry->result === \App\Enums\EntryResult::Won ? 'ganó' : 'no ganó' }}». No es una participación real.
+        </p>
+    @endif
 
-        <a href="{{ route('campaign.show', $campaign) }}#participar" class="btn inline-block">Participar de nuevo</a>
-    </section>
+    @if($entry->result === \App\Enums\EntryResult::PendingDraw)
+        @include('landing.partials.result-card')
+    @else
+        <div
+            x-data="{{ $game }}({ result: @js($entry->result === \App\Enums\EntryResult::Won ? 'won' : 'lost'), key: @js(($preview ?? false) ? 'preview-'.uniqid() : 'game-'.$entry->id) })"
+            class="game-pending lp-game"
+            :class="{ 'game-revealed': revealed }"
+            data-game="{{ $game }}"
+        >
+            @include('landing.games.'.$game)
+
+            <div class="game-result">
+                @include('landing.partials.result-card')
+            </div>
+        </div>
+    @endif
 @endsection

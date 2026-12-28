@@ -67,12 +67,14 @@ trait BuildsCampaigns
         return $out;
     }
 
+    /** Devuelve el participante existente si ya hay uno con esa identificación (único por campaña). */
     protected function participant(Campaign $campaign, string $id = '101110111'): Participant
     {
-        return Participant::create([
+        return Participant::firstOrCreate([
             'campaign_id' => $campaign->id,
-            'full_name' => 'Persona '.$id,
             'id_number' => $id,
+        ], [
+            'full_name' => 'Persona '.$id,
             'email' => "p{$id}@example.com",
             'accepted_terms_id' => $campaign->currentTerms->id,
             'accepted_terms_at' => now(),

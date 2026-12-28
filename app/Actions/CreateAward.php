@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\AwardStatus;
+use App\Events\PrizeWon;
 use App\Models\Award;
 use App\Models\Campaign;
 use App\Models\Entry;
@@ -16,7 +17,7 @@ final class CreateAward
             $voucher = 'P'.CodeFormat::random(9);
         } while (Award::where('voucher_code', $voucher)->exists());
 
-        return Award::create([
+        $award = Award::create([
             'campaign_id' => $campaign->id,
             'entry_id' => $entry->id,
             'prize_id' => $entry->prize_id,
@@ -25,5 +26,10 @@ final class CreateAward
             'status' => AwardStatus::PendingValidation,
             'claim_deadline' => now()->addDays($campaign->claim_window_days),
         ]);
+
+        // Correo con el comprobante. Se emite después del commit de la transacción que asigna el premio.
+        PrizeWon::dispatch($award);
+
+        return $award;
     }
 }

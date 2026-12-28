@@ -12,6 +12,7 @@ use App\Models\Participant;
 use App\Support\CustomFields;
 use App\Support\RedemptionResult;
 use Carbon\Carbon;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -62,27 +63,38 @@ class SubmitInvoice
             $path = $photo->store("invoices/campaign-{$campaign->id}", 'local');
 
             $result = DB::transaction(function () use ($campaign, $participant, $data, $number, $hash, $path, $answers, $ip, $method) {
+                // Participante primero (mismo orden de locks que RedeemCode; evita deadlocks).
+                Participant::query()->whereKey($participant->id)->lockForUpdate()->first();
+
+                // Chequeo rápido, SIN FOR UPDATE: la garantía real son los índices únicos de número y de
+                // photo_hash (ver el catch de abajo). Un FOR UPDATE sobre una fila que aún no existe no
+                // protege nada en PostgreSQL y en MySQL (REPEATABLE READ) toma bloqueos de huecos que
+                // producían deadlocks con envíos simultáneos de la misma factura (tests/Concurrency).
                 $duplicate = Invoice::query()
                     ->where('campaign_id', $campaign->id)
                     ->where(fn ($q) => $q->where('invoice_number', $number)->orWhere('photo_hash', $hash))
-                    ->lockForUpdate()
                     ->exists();
 
                 if ($duplicate) {
                     throw new RedemptionException(AttemptOutcome::DuplicateInvoice);
                 }
 
-                $invoice = Invoice::create([
-                    'campaign_id' => $campaign->id,
-                    'participant_id' => $participant->id,
-                    'invoice_number' => $number,
-                    'store_name' => $data['store_name'] ?? null,
-                    'purchase_date' => $data['purchase_date'] ?? null,
-                    'amount' => $data['amount'] ?? null,
-                    'photo_path' => $path,
-                    'photo_hash' => $hash,
-                    'status' => InvoiceStatus::Pending,
-                ]);
+                try {
+                    $invoice = Invoice::create([
+                        'campaign_id' => $campaign->id,
+                        'participant_id' => $participant->id,
+                        'invoice_number' => $number,
+                        'store_name' => $data['store_name'] ?? null,
+                        'purchase_date' => $data['purchase_date'] ?? null,
+                        'amount' => $data['amount'] ?? null,
+                        'photo_path' => $path,
+                        'photo_hash' => $hash,
+                        'status' => InvoiceStatus::Pending,
+                    ]);
+                } catch (UniqueConstraintViolationException) {
+                    // Otra transacción registró el mismo número o la misma foto en paralelo.
+                    throw new RedemptionException(AttemptOutcome::DuplicateInvoice);
+                }
 
                 return $this->recordEntry->handle($campaign, $participant, $method, ['invoice_id' => $invoice->id], $answers, $ip);
             }, attempts: 3);

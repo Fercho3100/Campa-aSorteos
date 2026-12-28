@@ -41,11 +41,19 @@ class ExecuteDraw
         if ($campaign->draw_at && now()->lt($campaign->draw_at)) {
             throw new InvalidArgumentException('Aún no es la fecha del sorteo.');
         }
-        if ((int) $prize->campaign_id !== (int) $campaign->id || $prize->remaining() < $winners) {
-            throw new InvalidArgumentException('No hay suficientes unidades del premio.');
+        if ((int) $prize->campaign_id !== (int) $campaign->id) {
+            throw new InvalidArgumentException('El premio no pertenece a la campaña.');
         }
 
         return DB::transaction(function () use ($campaign, $prize, $winners, $alternates, $by, $closeRemaining) {
+            // El stock se verifica con la fila bloqueada (Invariante 2): dos sorteos simultáneos
+            // del mismo premio se serializan aquí y el segundo ve el awarded_count actualizado.
+            $prize = Prize::query()->whereKey($prize->id)->lockForUpdate()->firstOrFail();
+
+            if ($prize->remaining() < $winners) {
+                throw new InvalidArgumentException('No hay suficientes unidades del premio.');
+            }
+
             $seed = bin2hex(random_bytes(32));
 
             $eligible = Entry::query()
@@ -91,8 +99,6 @@ class ExecuteDraw
                 'executed_at' => now(),
                 'executed_by' => $by?->id,
             ]);
-
-            $prize = Prize::query()->whereKey($prize->id)->lockForUpdate()->first();
 
             foreach ($picked as $i => $entry) {
                 $isAlternate = $i >= $winners;
